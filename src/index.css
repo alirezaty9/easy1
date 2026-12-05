@@ -30,21 +30,21 @@
 
 .dark {
   /* Brand palette: navy #071B2B, teal #167D8D, aqua #B9E4E8, grey #EEEEEE.
-     Dark mode uses a desaturated navy and slightly dimmed text so long reading
+     Dark mode is a "dimmed" theme: a mid-dark, desaturated navy (not near-black) and slightly dimmed text so long reading
      does not glare; surfaces step up in clear lightness levels. */
-  --easy-canvas: #0d1820;
-  --easy-surface: #131f28;
-  --easy-surface-muted: #18252f;
-  --easy-surface-elevated: #1c2a35;
-  --easy-ink: #dde4e8;
-  --easy-ink-muted: #9fadb6;
-  --easy-ink-subtle: #7a8a94;
-  --easy-line: #233340;
-  --easy-line-strong: #314553;
+  --easy-canvas: #1f2a33;
+  --easy-surface: #26333d;
+  --easy-surface-muted: #2b3944;
+  --easy-surface-elevated: #2f3e4a;
+  --easy-ink: #d8dfe3;
+  --easy-ink-muted: #a9b5bd;
+  --easy-ink-subtle: #8996a0;
+  --easy-line: #354552;
+  --easy-line-strong: #435563;
   --easy-accent: #167d8d;
   --easy-accent-hover: #1b8d9e;
-  --easy-accent-subtle: rgb(22 125 141 / 0.16);
-  --easy-accent-ink: #8ccdd4;
+  --easy-accent-subtle: rgb(22 125 141 / 0.22);
+  --easy-accent-ink: #92d2d8;
   --easy-on-accent: #ffffff;
   --easy-success: #6cc792;
   --easy-success-subtle: rgb(108 199 146 / 0.1);
