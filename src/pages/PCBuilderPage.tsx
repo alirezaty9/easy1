@@ -468,7 +468,7 @@ export function PCBuilderPage() {
                     </p>
                   </Card>
                 ) : (
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{renderPartList(compatibleParts)}</div>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{renderPartList(compatibleParts)}</div>
                 )}
 
                 {incompatibleParts.length > 0 && (
@@ -484,7 +484,7 @@ export function PCBuilderPage() {
                         : `${formatNumber(incompatibleParts.length)} گزینه‌ی دیگر با انتخاب‌های قبلی‌تان جور نیست؛ نشان بده چرا`}
                     </button>
                     {listExpanded && (
-                      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {renderPartList(incompatibleParts)}
                       </div>
                     )}

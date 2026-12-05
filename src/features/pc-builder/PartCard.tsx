@@ -41,25 +41,26 @@ function cardClasses(compatible: boolean, highlighted: boolean): string {
 /** Card top: brand and name, the three key figures side by side, then the full spec in one small line. */
 function PartBody({ part, dimmed, corner }: { part: AnyPcPart; dimmed: boolean; corner?: ReactNode }) {
   return (
-    <span className={`block p-4 ${dimmed ? 'opacity-55' : ''}`}>
+    <span className={`flex flex-1 flex-col p-5 ${dimmed ? 'opacity-55' : ''}`}>
       <span className="flex items-start justify-between gap-3">
         <span className="min-w-0">
           <span className="block text-xs font-medium text-ink-subtle">{part.brand}</span>
-          <span className="mt-0.5 block text-[15px] font-bold leading-snug text-ink">{part.titleFa}</span>
+          <span className="mt-1 block text-base font-bold leading-snug text-ink">{part.titleFa}</span>
         </span>
         {corner}
       </span>
-      <span className="mt-4 grid grid-cols-3 gap-2">
+      <span className="mt-5 grid grid-cols-3 gap-2">
         {partKeySpecs(part).map(({ value, label }) => (
-          <span key={label} className="rounded-xl bg-surface-muted px-2 py-2.5 text-center">
-            <span dir="ltr" className="block text-base font-extrabold leading-none text-ink tabular-nums">
+          <span key={label} className="rounded-xl bg-surface-muted px-2 py-4 text-center">
+            <span dir="ltr" className="block text-lg font-extrabold leading-none text-ink tabular-nums">
               {value}
             </span>
-            <span className="mt-1.5 block text-[11px] leading-tight text-ink-subtle">{label}</span>
+            <span className="mt-2 block text-[11px] leading-tight text-ink-subtle">{label}</span>
           </span>
         ))}
       </span>
-      <span className="mt-3 block text-xs leading-relaxed text-ink-muted">{specLine(part.shortSpecFa)}</span>
+      <span aria-hidden="true" className="min-h-5 flex-1" />
+      <span className="block border-t border-line pt-3.5 text-xs leading-relaxed text-ink-muted">{specLine(part.shortSpecFa)}</span>
     </span>
   );
 }
@@ -98,7 +99,7 @@ export function PartCard({
   const { compatible, reasons } = compatibility;
   const highlighted = isMultiSelect ? selectedCount > 0 : isSelected;
   const showReason = !compatible && reasons.length > 0;
-  const base = `group flex w-full flex-col overflow-hidden rounded-2xl border bg-surface text-right transition-all duration-200 ${cardClasses(compatible, highlighted)}`;
+  const base = `group flex h-full min-h-64 w-full flex-col overflow-hidden rounded-2xl border bg-surface text-right transition-all duration-200 ${cardClasses(compatible, highlighted)}`;
 
   if (!isMultiSelect) {
     return (
