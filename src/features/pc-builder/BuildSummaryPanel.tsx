@@ -5,7 +5,6 @@ import {
   Box,
   Check,
   CheckCircle2,
-  Plus,
   RotateCcw,
   Share2,
   Trash2,
@@ -42,54 +41,29 @@ const REMOVE_BUTTON =
 interface SummarySlotProps {
   category: PcPartCategory;
   label: string;
-  filled: boolean;
   isCurrent: boolean;
   /** One line per chosen part; storage can have several. */
   children: ReactNode;
   onSelect: () => void;
 }
 
-/** One part slot in the summary: an icon tile, the chosen part, and a clear "pick" cue when empty. */
-function SummarySlot({ category, label, filled, isCurrent, children, onSelect }: SummarySlotProps) {
+/** One row of the summary list: a plain grey category icon and name, then the chosen part or an "empty" line. */
+function SummarySlot({ category, label, isCurrent, children, onSelect }: SummarySlotProps) {
   const Icon = PC_CATEGORY_ICONS[category];
   return (
-    <li
-      className={`rounded-2xl border p-2.5 transition-colors ${
-        isCurrent
-          ? 'border-accent bg-accent-subtle ring-2 ring-accent/25'
-          : filled
-          ? 'border-line bg-surface'
-          : 'border-dashed border-line-strong bg-surface-muted/50'
-      }`}
-    >
-      <div className="flex items-start gap-3">
+    <li className="flex items-start gap-3 py-2.5">
+      <Icon aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-ink-subtle" strokeWidth={1.75} />
+      <div className="min-w-0 flex-1">
         <button
           type="button"
           onClick={onSelect}
-          aria-label={`رفتن به مرحله ${label}`}
-          className={`relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-            filled ? 'bg-accent text-on-accent' : 'bg-surface text-ink-subtle ring-1 ring-line'
+          className={`text-[11px] font-semibold cursor-pointer hover:text-accent-ink ${
+            isCurrent ? 'text-accent-ink' : 'text-ink-subtle'
           }`}
         >
-          <Icon className="h-5 w-5" />
-          {filled && (
-            <span className="absolute -bottom-1 -left-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-success text-surface ring-2 ring-surface">
-              <Check className="h-2.5 w-2.5" strokeWidth={4} />
-            </span>
-          )}
+          {label}
         </button>
-        <div className="min-w-0 flex-1">
-          <button
-            type="button"
-            onClick={onSelect}
-            className={`text-[11px] font-semibold cursor-pointer hover:text-accent-ink ${
-              isCurrent ? 'text-accent-ink' : 'text-ink-subtle'
-            }`}
-          >
-            {label}
-          </button>
-          {children}
-        </div>
+        {children}
       </div>
     </li>
   );
@@ -102,9 +76,8 @@ function EmptySlotLine({ onSelect }: { onSelect: () => void }) {
       <button
         type="button"
         onClick={onSelect}
-        className="inline-flex items-center gap-1 rounded-full bg-accent-subtle px-2.5 py-1 text-[11px] font-bold text-accent-ink transition-colors hover:bg-accent hover:text-on-accent cursor-pointer"
+        className="text-xs font-semibold text-accent-ink hover:underline cursor-pointer"
       >
-        <Plus className="h-3 w-3" strokeWidth={3} />
         انتخاب
       </button>
     </div>
@@ -144,10 +117,10 @@ export function BuildSummaryPanel({
 
   const statusPill =
     status === 'incompatible'
-      ? { icon: AlertTriangle, text: `${formatNumber(issues.length)} ناسازگاری`, className: 'bg-danger text-surface' }
+      ? { icon: AlertTriangle, text: `${formatNumber(issues.length)} ناسازگاری`, className: 'bg-danger-subtle text-danger' }
       : status === 'compatible'
-      ? { icon: CheckCircle2, text: 'آماده استعلام', className: 'bg-success text-surface' }
-      : { icon: CheckCircle2, text: 'تا اینجا سازگار', className: 'bg-on-accent/15 text-on-accent' };
+      ? { icon: CheckCircle2, text: 'آماده استعلام', className: 'bg-success-subtle text-success' }
+      : { icon: CheckCircle2, text: 'تا اینجا سازگار', className: 'bg-surface-muted text-ink-muted' };
   const StatusIcon = statusPill.icon;
 
   const meterColorClass = !power.isPsuSufficient
@@ -161,12 +134,12 @@ export function BuildSummaryPanel({
 
   return (
     <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
-      {/* Header: progress and overall status, in the brand colour so the panel stands out */}
-      <div className="bg-gradient-to-br from-accent to-accent-hover p-5 text-on-accent">
+      {/* Header: progress and overall status */}
+      <div className="border-b border-line p-5">
         <div className="flex items-start justify-between gap-3 pl-10 lg:pl-0">
           <div>
-            <h2 className="text-lg font-extrabold">سیستم شما</h2>
-            <p className="mt-0.5 text-xs text-on-accent/80 tabular-nums">
+            <h2 className="text-lg font-extrabold text-ink">سیستم شما</h2>
+            <p className="mt-0.5 text-xs text-ink-muted tabular-nums">
               {formatNumber(completedSteps)} از {formatNumber(totalSteps)} قطعه انتخاب شده
             </p>
           </div>
@@ -177,9 +150,9 @@ export function BuildSummaryPanel({
             {statusPill.text}
           </span>
         </div>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-on-accent/20">
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-line">
           <div
-            className="h-full rounded-full bg-on-accent transition-all duration-300"
+            className="h-full rounded-full bg-accent transition-all duration-300"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -197,8 +170,8 @@ export function BuildSummaryPanel({
           </ul>
         )}
 
-        {/* Chosen parts, one tile per slot */}
-        <ul className="space-y-2">
+        {/* Chosen parts, one row per slot */}
+        <ul className="divide-y divide-line">
           {PC_CATEGORY_META.map((cat) => {
             const isCurrent = activeStep === cat.key;
             const goToStep = () => onSelectCategory(cat.key);
@@ -209,7 +182,6 @@ export function BuildSummaryPanel({
                   key={cat.key}
                   category={cat.key}
                   label={cat.shortTitleFa}
-                  filled={build.storage.length > 0}
                   isCurrent={isCurrent}
                   onSelect={goToStep}
                 >
@@ -234,7 +206,6 @@ export function BuildSummaryPanel({
                 key={cat.key}
                 category={cat.key}
                 label={cat.shortTitleFa}
-                filled={Boolean(selected)}
                 isCurrent={isCurrent}
                 onSelect={goToStep}
               >

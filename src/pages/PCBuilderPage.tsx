@@ -326,7 +326,7 @@ export function PCBuilderPage() {
 
       <PageHero
         title="اسمبل آنلاین کیس"
-        image={STUDIO_IMAGES.pcChassis}
+        image={STUDIO_IMAGES.heroWorkstation}
         description="قطعه‌ها را به ترتیب انتخاب کنید. در هر مرحله فقط قطعه‌هایی را می‌بینید که با انتخاب‌های قبلی‌تان جور هستند."
       >
         <span className="w-full text-xs text-ink-subtle sm:w-auto">یا از یک سیستم آماده شروع کنید:</span>

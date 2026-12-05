@@ -3,19 +3,19 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --easy-canvas: #fafafa;
+  --easy-canvas: #eeeeee;
   --easy-surface: #ffffff;
-  --easy-surface-muted: #f4f4f5;
+  --easy-surface-muted: #f5f7f8;
   --easy-surface-elevated: #ffffff;
-  --easy-ink: #09090b;
-  --easy-ink-muted: #52525b;
-  --easy-ink-subtle: #71717a;
-  --easy-line: #e4e4e7;
-  --easy-line-strong: #d4d4d8;
-  --easy-accent: #3730a3;
-  --easy-accent-hover: #312e81;
-  --easy-accent-subtle: #eef2ff;
-  --easy-accent-ink: #3730a3;
+  --easy-ink: #071b2b;
+  --easy-ink-muted: #3d5263;
+  --easy-ink-subtle: #647786;
+  --easy-line: #dde3e6;
+  --easy-line-strong: #c5cfd4;
+  --easy-accent: #167d8d;
+  --easy-accent-hover: #106472;
+  --easy-accent-subtle: rgb(185 228 232 / 0.45);
+  --easy-accent-ink: #167d8d;
   --easy-on-accent: #ffffff;
   --easy-success: #15803d;
   --easy-success-subtle: #f0fdf4;
@@ -28,20 +28,20 @@
 }
 
 .dark {
-  /* Slightly blue-tinted greys and see-through tints read softer on dark than flat navy/maroon blocks. */
-  --easy-canvas: #0b0b10;
-  --easy-surface: #14141b;
-  --easy-surface-muted: #1c1c25;
-  --easy-surface-elevated: #1c1c25;
-  --easy-ink: #f4f4f6;
-  --easy-ink-muted: #a6a6b4;
-  --easy-ink-subtle: #75758a;
-  --easy-line: #2a2a36;
-  --easy-line-strong: #3d3d4d;
-  --easy-accent: #6366f1;
-  --easy-accent-hover: #818cf8;
-  --easy-accent-subtle: rgb(99 102 241 / 0.14);
-  --easy-accent-ink: #a5b4fc;
+  /* Brand palette: navy #071B2B, teal #167D8D, aqua #B9E4E8, grey #EEEEEE. */
+  --easy-canvas: #071b2b;
+  --easy-surface: #0c2438;
+  --easy-surface-muted: #112d44;
+  --easy-surface-elevated: #112d44;
+  --easy-ink: #eeeeee;
+  --easy-ink-muted: #a7bcc8;
+  --easy-ink-subtle: #7891a1;
+  --easy-line: #173a52;
+  --easy-line-strong: #24506b;
+  --easy-accent: #167d8d;
+  --easy-accent-hover: #1e98ab;
+  --easy-accent-subtle: rgb(22 125 141 / 0.22);
+  --easy-accent-ink: #b9e4e8;
   --easy-on-accent: #ffffff;
   --easy-success: #4ade80;
   --easy-success-subtle: rgb(74 222 128 / 0.1);
