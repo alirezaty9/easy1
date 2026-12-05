@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react';
 import { AlertTriangle, Check, Minus, Plus } from 'lucide-react';
 import type { AnyPcPart } from '@/src/types';
 import { formatNumber } from '@/src/utils/format';
 import type { PartCompatibilityCheck } from './compatibility';
+import { partKeySpecs } from './keySpecs';
 
 interface PartCardProps {
   part: AnyPcPart;
@@ -16,63 +18,70 @@ interface PartCardProps {
 
 const SPEC_SEPARATOR = '·';
 
-const STEPPER_BUTTON =
-  'inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
+const FOCUS_RING =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas';
 
-function powerLabel(part: AnyPcPart): string {
-  if (part.category === 'psu') return `${formatNumber(part.wattage)} وات`;
-  if (part.tdpW > 0) return `مصرف ${formatNumber(part.tdpW)} وات`;
-  return 'مصرف ناچیز';
-}
+const STEPPER_BUTTON = `inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`;
 
-/** "10 هسته · سوکت LGA1700" becomes two chips, so options can be compared at a glance. */
-function specChips(spec: string): string[] {
+/** Normalises the spacing around "·" in the short spec, for the small line under the figures. */
+function specLine(spec: string): string {
   return spec
     .split(SPEC_SEPARATOR)
     .map((item) => item.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .join(` ${SPEC_SEPARATOR} `);
 }
 
 function cardClasses(compatible: boolean, highlighted: boolean): string {
-  if (highlighted) return 'border-accent bg-accent-subtle';
-  if (!compatible) return 'border-transparent bg-surface-muted';
-  return 'border-line bg-surface hover:border-accent/50 hover:shadow-soft';
+  if (highlighted) return 'border-accent ring-1 ring-accent shadow-card';
+  if (!compatible) return 'border-line';
+  return 'border-line hover:border-line-strong hover:shadow-card hover:-translate-y-0.5';
 }
 
-function PartDetails({
-  part,
-  compatibility,
-  dimmed,
-}: {
-  part: AnyPcPart;
-  compatibility: PartCompatibilityCheck;
-  dimmed: boolean;
-}) {
+/** Card top: brand and name, the three key figures side by side, then the full spec in one small line. */
+function PartBody({ part, dimmed, corner }: { part: AnyPcPart; dimmed: boolean; corner?: ReactNode }) {
   return (
-    <span className="block min-w-0 flex-1">
-      <span className={`block ${dimmed ? 'opacity-60' : ''}`}>
-        <span className="flex items-center justify-between gap-3 text-xs text-ink-muted">
-          <span className="font-semibold text-ink">{part.brand}</span>
-          <span className="tabular-nums">{powerLabel(part)}</span>
+    <span className={`block p-4 ${dimmed ? 'opacity-55' : ''}`}>
+      <span className="flex items-start justify-between gap-3">
+        <span className="min-w-0">
+          <span className="block text-xs font-medium text-ink-subtle">{part.brand}</span>
+          <span className="mt-0.5 block text-[15px] font-bold leading-snug text-ink">{part.titleFa}</span>
         </span>
-        <span className="mt-1 block text-[15px] font-bold leading-snug text-ink">{part.titleFa}</span>
-        <span className="mt-2.5 flex flex-wrap gap-1.5">
-          {specChips(part.shortSpecFa).map((chip) => (
-            <span
-              key={chip}
-              className="rounded-full border border-line bg-canvas px-2.5 py-0.5 text-[11px] text-ink-muted"
-            >
-              {chip}
-            </span>
-          ))}
-        </span>
+        {corner}
       </span>
-      {!compatibility.compatible && compatibility.reasons.length > 0 && (
-        <span className="mt-3 flex items-start gap-1.5 text-xs text-danger">
-          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>{compatibility.reasons.join(' ')}</span>
-        </span>
-      )}
+      <span className="mt-4 grid grid-cols-3 gap-2">
+        {partKeySpecs(part).map(({ value, label }) => (
+          <span key={label} className="rounded-xl bg-surface-muted px-2 py-2.5 text-center">
+            <span dir="ltr" className="block text-base font-extrabold leading-none text-ink tabular-nums">
+              {value}
+            </span>
+            <span className="mt-1.5 block text-[11px] leading-tight text-ink-subtle">{label}</span>
+          </span>
+        ))}
+      </span>
+      <span className="mt-3 block text-xs leading-relaxed text-ink-muted">{specLine(part.shortSpecFa)}</span>
+    </span>
+  );
+}
+
+/** Card bottom strip, only when there is something to act on or explain. */
+function PartFooter({ highlighted, children }: { highlighted: boolean; children: ReactNode }) {
+  return (
+    <span
+      className={`flex min-h-12 items-center justify-between gap-3 border-t px-4 py-2 ${
+        highlighted ? 'border-accent/30 bg-accent-subtle' : 'border-line'
+      }`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function IncompatibleReason({ reasons }: { reasons: string[] }) {
+  return (
+    <span className="flex items-start gap-1.5 text-right text-xs leading-relaxed text-danger">
+      <AlertTriangle aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+      <span>{reasons.join(' ')}</span>
     </span>
   );
 }
@@ -86,9 +95,10 @@ export function PartCard({
   onSelect,
   onDecrement,
 }: PartCardProps) {
-  const { compatible } = compatibility;
+  const { compatible, reasons } = compatibility;
   const highlighted = isMultiSelect ? selectedCount > 0 : isSelected;
-  const base = `flex w-full flex-col gap-4 rounded-2xl border-2 p-4 text-right transition-all ${cardClasses(compatible, highlighted)}`;
+  const showReason = !compatible && reasons.length > 0;
+  const base = `group flex w-full flex-col overflow-hidden rounded-2xl border bg-surface text-right transition-all duration-200 ${cardClasses(compatible, highlighted)}`;
 
   if (!isMultiSelect) {
     return (
@@ -97,17 +107,27 @@ export function PartCard({
         onClick={onSelect}
         disabled={!compatible}
         aria-pressed={isSelected}
-        className={`group ${base} flex-row items-start ${compatible ? 'cursor-pointer' : 'cursor-not-allowed'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas`}
+        className={`${base} ${compatible ? 'cursor-pointer' : 'cursor-not-allowed'} ${FOCUS_RING}`}
       >
-        <PartDetails part={part} compatibility={compatibility} dimmed={!compatible} />
-        {compatible && (
-          <span
-            className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-              isSelected ? 'border-accent bg-accent text-on-accent' : 'border-line-strong group-hover:border-accent'
-            }`}
-          >
-            {isSelected && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-          </span>
+        <PartBody
+          part={part}
+          dimmed={!compatible}
+          corner={
+            compatible && (
+              <span
+                className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+                  isSelected ? 'border-accent bg-accent text-on-accent' : 'border-line-strong group-hover:border-accent'
+                }`}
+              >
+                {isSelected && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+              </span>
+            )
+          }
+        />
+        {showReason && (
+          <PartFooter highlighted={false}>
+            <IncompatibleReason reasons={reasons} />
+          </PartFooter>
         )}
       </button>
     );
@@ -116,23 +136,23 @@ export function PartCard({
   // Multi-select (storage): a counter, so a drive can be added or removed one at a time.
   return (
     <div className={base}>
-      <PartDetails part={part} compatibility={compatibility} dimmed={!compatible && selectedCount === 0} />
-      <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
-        <span className="text-xs text-ink-muted tabular-nums">
-          {selectedCount > 0 ? `${formatNumber(selectedCount)} عدد در سیستم شما` : 'هنوز اضافه نشده'}
-        </span>
-        {selectedCount === 0 ? (
+      <PartBody part={part} dimmed={!compatible && selectedCount === 0} />
+      <PartFooter highlighted={highlighted}>
+        <span className="text-xs text-ink-muted">{selectedCount > 0 ? 'در سیستم شما' : 'قابل انتخاب چندتایی'}</span>
+        {showReason && selectedCount === 0 ? (
+          <IncompatibleReason reasons={reasons} />
+        ) : selectedCount === 0 ? (
           <button
             type="button"
             onClick={onSelect}
             disabled={!compatible}
-            className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-accent px-3.5 text-xs font-semibold text-on-accent transition-colors hover:bg-accent-hover cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            className={`inline-flex min-h-8 items-center gap-1.5 rounded-full bg-accent px-3.5 text-xs font-semibold text-on-accent transition-colors hover:bg-accent-hover cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`}
           >
             <Plus className="h-3.5 w-3.5" />
             <span>افزودن</span>
           </button>
         ) : (
-          <div className="flex items-center gap-1 rounded-full border border-accent/40 bg-surface p-0.5">
+          <span className="flex items-center gap-1 rounded-full border border-accent/40 bg-surface p-0.5">
             <button
               type="button"
               onClick={onSelect}
@@ -153,9 +173,9 @@ export function PartCard({
             >
               <Minus className="h-4 w-4" />
             </button>
-          </div>
+          </span>
         )}
-      </div>
+      </PartFooter>
     </div>
   );
 }
