@@ -1,3 +1,5 @@
+import { PageHero } from '@/src/components/PageHero';
+import { STUDIO_IMAGES } from '@/src/data/laptops';
 import { useState, type FormEvent } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { CheckCircle2, Clock, MapPin, MessageCircle, PhoneCall, Send } from 'lucide-react';
@@ -20,7 +22,7 @@ export function ContactPage() {
       return;
     }
     if (!validateIranianMobile(phone)) {
-      setError('شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹).');
+      setError('شماره موبایل معتبر نیست (مثال: 09123456789).');
       return;
     }
     setError(null);
@@ -37,18 +39,13 @@ export function ContactPage() {
         />
       </Helmet>
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 lg:py-16 space-y-12">
-        <div className="max-w-2xl">
-          <p className="text-sm font-semibold text-accent-ink">تماس با easy1</p>
-          <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold text-ink">
-            آماده مشاوره تخصصی برای خرید شما هستیم
-          </h1>
-          <p className="mt-3 text-base text-ink-muted leading-relaxed">
-            برای استعلام قیمت، مشاوره انتخاب لپ‌تاپ یا بررسی قطعات سیستم می‌توانید تلفنی، از طریق
-            واتساپ یا با تکمیل فرم زیر با ما در ارتباط باشید.
-          </p>
-        </div>
+      <PageHero
+        title="آماده مشاوره تخصصی برای خرید شما هستیم"
+        image={STUDIO_IMAGES.heroWorkstation}
+        description="برای استعلام قیمت، انتخاب لپ‌تاپ یا بررسی قطعات سیستم تماس بگیرید یا فرم زیر را پر کنید."
+      />
 
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 lg:py-16 space-y-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-5 space-y-5">
             <Card className="space-y-5">
@@ -72,9 +69,12 @@ export function ContactPage() {
                   >
                     {STORE_INFO.phoneDisplayFa}
                   </a>
-                  <p className="text-xs text-ink-muted mt-0.5 tabular-nums">
-                    خط ویژه واتساپ: {STORE_INFO.mobileSupportFa}
-                  </p>
+                  <a
+                    href={STORE_INFO.mobileSupportHref}
+                    className="mt-0.5 block text-sm font-semibold text-ink tabular-nums hover:text-accent-ink"
+                  >
+                    {STORE_INFO.mobileSupportFa}
+                  </a>
                 </div>
               </div>
 
@@ -133,7 +133,7 @@ export function ContactPage() {
                     <MapPin className="w-4 h-4" />
                   </div>
                   <p className="text-sm font-bold text-ink">فروشگاه easy1</p>
-                  <p className="text-xs text-ink-muted mt-0.5">تهران · ولیعصر بالاتر از میرداماد</p>
+                  <p className="text-xs text-ink-muted mt-0.5">کرج · شهرک فهمیده</p>
                 </div>
               </div>
             </Card>

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "vazirmatn/Vazirmatn-Variable-font-face.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
@@ -27,26 +28,27 @@
 }
 
 .dark {
-  --easy-canvas: #09090b;
-  --easy-surface: #111114;
-  --easy-surface-muted: #18181b;
-  --easy-surface-elevated: #18181b;
-  --easy-ink: #fafafa;
-  --easy-ink-muted: #a1a1aa;
-  --easy-ink-subtle: #71717a;
-  --easy-line: #27272a;
-  --easy-line-strong: #3f3f46;
-  --easy-accent: #4f46e5;
-  --easy-accent-hover: #6366f1;
-  --easy-accent-subtle: #1e1b4b;
+  /* Slightly blue-tinted greys and see-through tints read softer on dark than flat navy/maroon blocks. */
+  --easy-canvas: #0b0b10;
+  --easy-surface: #14141b;
+  --easy-surface-muted: #1c1c25;
+  --easy-surface-elevated: #1c1c25;
+  --easy-ink: #f4f4f6;
+  --easy-ink-muted: #a6a6b4;
+  --easy-ink-subtle: #75758a;
+  --easy-line: #2a2a36;
+  --easy-line-strong: #3d3d4d;
+  --easy-accent: #6366f1;
+  --easy-accent-hover: #818cf8;
+  --easy-accent-subtle: rgb(99 102 241 / 0.14);
   --easy-accent-ink: #a5b4fc;
   --easy-on-accent: #ffffff;
   --easy-success: #4ade80;
-  --easy-success-subtle: #052e16;
+  --easy-success-subtle: rgb(74 222 128 / 0.1);
   --easy-warning: #fbbf24;
-  --easy-warning-subtle: #451a03;
+  --easy-warning-subtle: rgb(251 191 36 / 0.1);
   --easy-danger: #f87171;
-  --easy-danger-subtle: #450a0a;
+  --easy-danger-subtle: rgb(248 113 113 / 0.1);
   --easy-shadow-soft: 0 1px 2px 0 rgb(0 0 0 / 0.35), 0 8px 24px -8px rgb(0 0 0 / 0.45);
   --easy-shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 16px 36px -12px rgb(0 0 0 / 0.55);
 }
@@ -91,6 +93,15 @@
 
   h1, h2, h3 {
     text-wrap: balance;
+  }
+}
+
+@layer components {
+  /* Faint dot grid on colored bands, like the holes of a perforated case panel. */
+  .page-hero-dots {
+    background-image: radial-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1px);
+    background-size: 18px 18px;
+    mask-image: linear-gradient(to left, black, transparent 70%);
   }
 }
 

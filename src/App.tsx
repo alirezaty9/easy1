@@ -11,6 +11,7 @@ import { ComparePage } from '@/src/pages/ComparePage';
 import { ContactPage } from '@/src/pages/ContactPage';
 import { HomePage } from '@/src/pages/HomePage';
 import { InquiryPage } from '@/src/pages/InquiryPage';
+import { InstallmentPage } from '@/src/pages/InstallmentPage';
 import { LaptopDetailPage } from '@/src/pages/LaptopDetailPage';
 import { LaptopsPage } from '@/src/pages/LaptopsPage';
 import { NotFoundPage } from '@/src/pages/NotFoundPage';
@@ -40,6 +41,7 @@ export default function App() {
                   <Route path="/compare" element={<ComparePage />} />
                   <Route path="/build" element={<PCBuilderPage />} />
                   <Route path="/inquiry" element={<InquiryPage />} />
+                  <Route path="/installment" element={<InstallmentPage />} />
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/contact" element={<ContactPage />} />
                   <Route path="*" element={<NotFoundPage />} />

@@ -1,22 +1,17 @@
 import type { LaptopUseCase, PCBuild, PcPartCategory } from '@/src/types';
 
-const faNumberFormatter = new Intl.NumberFormat('fa-IR', {
+const plainFormatter = new Intl.NumberFormat('en-US', {
   useGrouping: false,
 });
 
-const faGroupedFormatter = new Intl.NumberFormat('fa-IR', {
+const groupedFormatter = new Intl.NumberFormat('en-US', {
   useGrouping: true,
 });
 
-export function toPersianDigits(value: number | string, grouped = false): string {
-  if (typeof value === 'number') {
-    if (Number.isNaN(value)) {
-      return '';
-    }
-    return grouped ? faGroupedFormatter.format(value) : faNumberFormatter.format(value);
-  }
-  const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-  return value.replace(/\d/g, (digit) => persianDigits[Number(digit)] ?? digit);
+export function formatNumber(value: number | string, grouped = false): string {
+  if (typeof value === 'string') return value;
+  if (Number.isNaN(value)) return '';
+  return grouped ? groupedFormatter.format(value) : plainFormatter.format(value);
 }
 
 export function normalizeDigitsToEnglish(input: string): string {
@@ -36,10 +31,10 @@ export function validateIranianMobile(input: string): boolean {
 export function formatStorageCapacity(gb: number): string {
   if (gb >= 1000) {
     const tb = gb / 1000;
-    const tbDisplay = Number.isInteger(tb) ? toPersianDigits(tb) : toPersianDigits(tb.toFixed(1));
+    const tbDisplay = Number.isInteger(tb) ? formatNumber(tb) : formatNumber(tb.toFixed(1));
     return `${tbDisplay} ترابایت`;
   }
-  return `${toPersianDigits(gb)} گیگابایت`;
+  return `${formatNumber(gb)} گیگابایت`;
 }
 
 export const USE_CASE_LABELS: Record<LaptopUseCase, string> = {
@@ -58,18 +53,18 @@ export const PC_CATEGORY_META: Array<{
   multiSelect?: boolean;
 }> = [
   {
-    key: 'cpu',
-    stepNumber: 1,
-    titleFa: 'پردازنده (CPU)',
-    shortTitleFa: 'پردازنده',
-    descriptionFa: 'نقطه شروع اسمبل: مغز متفکر سیستم که سوکت مادربرد و خنک‌کننده سازگار را مشخص می‌کند.',
-  },
-  {
     key: 'motherboard',
-    stepNumber: 2,
+    stepNumber: 1,
     titleFa: 'مادربرد (Motherboard)',
     shortTitleFa: 'مادربرد',
-    descriptionFa: 'ستون فقرات سیستم: هماهنگ با سوکت پردازنده، نسل رم و تعداد درایوها را تعیین می‌کند.',
+    descriptionFa: 'نقطه شروع اسمبل: مادربرد تعیین می‌کند چه پردازنده، چه نسل رمی و چه کیسی می‌توانید بگیرید.',
+  },
+  {
+    key: 'cpu',
+    stepNumber: 2,
+    titleFa: 'پردازنده (CPU)',
+    shortTitleFa: 'پردازنده',
+    descriptionFa: 'مغز سیستم: فقط پردازنده‌هایی که با سوکت مادربرد شما جور هستند قابل انتخاب‌اند.',
   },
   {
     key: 'ram',
@@ -79,19 +74,19 @@ export const PC_CATEGORY_META: Array<{
     descriptionFa: 'حافظه اصلی سیستم: نسل DDR و تعداد ماژول‌ها دقیقاً بر اساس مادربرد کنترل می‌شود.',
   },
   {
-    key: 'storage',
+    key: 'gpu',
     stepNumber: 4,
+    titleFa: 'کارت گرافیک (GPU)',
+    shortTitleFa: 'کارت گرافیک',
+    descriptionFa: 'قلب پردازش تصویر، بازی و رندرینگ سه‌بعدی: ابعاد و توان مصرفی آن در مراحل بعد لحاظ می‌شود.',
+  },
+  {
+    key: 'storage',
+    stepNumber: 5,
     titleFa: 'حافظه ذخیره‌سازی (SSD / HDD)',
     shortTitleFa: 'ذخیره‌سازی',
     descriptionFa: 'محل نصب سیستم‌عامل و پروژه‌ها: می‌توانید یک یا چند درایو پرسرعت NVMe یا HDD اضافه کنید.',
     multiSelect: true,
-  },
-  {
-    key: 'gpu',
-    stepNumber: 5,
-    titleFa: 'کارت گرافیک (GPU)',
-    shortTitleFa: 'کارت گرافیک',
-    descriptionFa: 'قلب پردازش تصویر، بازی و رندرینگ سه‌بعدی: ابعاد و توان مصرفی آن در مراحل بعد لحاظ می‌شود.',
   },
   {
     key: 'cooler',

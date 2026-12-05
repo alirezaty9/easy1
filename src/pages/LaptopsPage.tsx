@@ -1,3 +1,4 @@
+import { PageHero } from '@/src/components/PageHero';
 import { useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -6,10 +7,10 @@ import { useCompareList } from '@/src/hooks/useCompareList';
 import { Button } from '@/src/components/Button';
 import { LaptopCard } from '@/src/components/LaptopCard';
 import { LaptopCardSkeleton } from '@/src/components/Skeleton';
-import { LAPTOPS } from '@/src/data/laptops';
+import { LAPTOPS, STUDIO_IMAGES } from '@/src/data/laptops';
 import { useSimulatedLoading } from '@/src/hooks/useSimulatedLoading';
 import type { CpuFamily, GpuTier, LaptopBrand, LaptopUseCase } from '@/src/types';
-import { USE_CASE_LABELS, toPersianDigits } from '@/src/utils/format';
+import { USE_CASE_LABELS, formatNumber } from '@/src/utils/format';
 
 const ALL_BRANDS: LaptopBrand[] = ['Apple', 'Asus', 'Lenovo', 'Dell', 'HP', 'MSI', 'Acer'];
 const ALL_USE_CASES: LaptopUseCase[] = ['gaming', 'design', 'office', 'student'];
@@ -181,9 +182,9 @@ export function LaptopsPage() {
             className="w-full h-10 px-2.5 rounded-xl bg-surface border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
           >
             <option value="">همه</option>
-            <option value="16">{toPersianDigits(16)} گیگ+</option>
-            <option value="24">{toPersianDigits(24)} گیگ+</option>
-            <option value="32">{toPersianDigits(32)} گیگ+</option>
+            <option value="16">{formatNumber(16)} گیگ+</option>
+            <option value="24">{formatNumber(24)} گیگ+</option>
+            <option value="32">{formatNumber(32)} گیگ+</option>
           </select>
         </div>
 
@@ -201,9 +202,9 @@ export function LaptopsPage() {
             className="w-full h-10 px-2.5 rounded-xl bg-surface border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
           >
             <option value="">همه</option>
-            <option value="512">{toPersianDigits(512)} گیگ+</option>
-            <option value="1000">{toPersianDigits(1)} ترابایت+</option>
-            <option value="2000">{toPersianDigits(2)} ترابایت</option>
+            <option value="512">{formatNumber(512)} گیگ+</option>
+            <option value="1000">{formatNumber(1)} ترابایت+</option>
+            <option value="2000">{formatNumber(2)} ترابایت</option>
           </select>
         </div>
       </div>
@@ -219,8 +220,8 @@ export function LaptopsPage() {
           className="w-full h-10 px-3 rounded-xl bg-surface border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
         >
           <option value="">همه ابعاد</option>
-          <option value="compact">۱۳ تا ۱۴ اینچ (سبک و قابل حمل)</option>
-          <option value="large">۱۵.۶ تا ۱۶.۳ اینچ (بزرگ)</option>
+          <option value="compact">13 تا 14 اینچ (سبک و قابل حمل)</option>
+          <option value="large">15.6 تا 16.3 اینچ (بزرگ)</option>
         </select>
       </div>
 
@@ -262,15 +263,14 @@ export function LaptopsPage() {
         />
       </Helmet>
 
+      <PageHero
+        title="لپ‌تاپ‌های تخصصی"
+        image={STUDIO_IMAGES.gamingMatte}
+        description={`نمایش ${formatNumber(filteredLaptops.length)} مدل از ${formatNumber(LAPTOPS.length)} لپ‌تاپ موجود برای استعلام`}
+      />
+
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-line">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">لپ‌تاپ‌های تخصصی</h1>
-            <p className="mt-1.5 text-sm text-ink-muted tabular-nums">
-              نمایش {toPersianDigits(filteredLaptops.length)} مدل از{' '}
-              {toPersianDigits(LAPTOPS.length)} لپ‌تاپ موجود برای استعلام
-            </p>
-          </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <Link
@@ -281,7 +281,7 @@ export function LaptopsPage() {
               <span>مقایسه لپ‌تاپ‌ها</span>
               {compareLaptops.length > 0 && (
                 <span className="tabular-nums font-bold text-accent-ink">
-                  ({toPersianDigits(compareLaptops.length)})
+                  ({formatNumber(compareLaptops.length)})
                 </span>
               )}
             </Link>

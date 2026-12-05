@@ -11,7 +11,7 @@ import { LAPTOPS } from '@/src/data/laptops';
 import { useCompareList } from '@/src/hooks/useCompareList';
 import { useInquiryList } from '@/src/hooks/useInquiryList';
 import type { LaptopSpecItem } from '@/src/types';
-import { USE_CASE_LABELS, formatStorageCapacity, toPersianDigits } from '@/src/utils/format';
+import { USE_CASE_LABELS, formatStorageCapacity, formatNumber } from '@/src/utils/format';
 
 export function LaptopDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -46,7 +46,7 @@ export function LaptopDetailPage() {
     { label: 'برند و مدل دقیق', value: `${laptop.brand} · ${laptop.modelName}` },
     { label: 'کاربری پیشنهادی', value: USE_CASE_LABELS[laptop.useCase] },
     { label: 'پردازنده (CPU)', value: laptop.cpu },
-    { label: 'حافظه رم (RAM)', value: `${toPersianDigits(laptop.ramGb)} گیگابایت ${laptop.ramType}` },
+    { label: 'حافظه رم (RAM)', value: `${formatNumber(laptop.ramGb)} گیگابایت ${laptop.ramType}` },
     {
       label: 'حافظه ذخیره‌سازی',
       value: `${formatStorageCapacity(laptop.storageGb)} (${laptop.storageType})`,
@@ -54,11 +54,11 @@ export function LaptopDetailPage() {
     { label: 'کارت گرافیک (GPU)', value: laptop.gpu },
     {
       label: 'صفحه‌نمایش',
-      value: `${toPersianDigits(laptop.screenSizeInch)} اینچ · ${laptop.displaySpec} · ${toPersianDigits(laptop.refreshRateHz)} هرتز`,
+      value: `${formatNumber(laptop.screenSizeInch)} اینچ · ${laptop.displaySpec} · ${formatNumber(laptop.refreshRateHz)} هرتز`,
     },
     { label: 'درگاه‌ها و اتصالات', value: laptop.ports.join(' ، ') },
-    { label: 'ظرفیت باتری', value: `${toPersianDigits(laptop.batteryWh)} وات‌ساعت` },
-    { label: 'وزن', value: `${toPersianDigits(laptop.weightKg)} کیلوگرم` },
+    { label: 'ظرفیت باتری', value: `${formatNumber(laptop.batteryWh)} وات‌ساعت` },
+    { label: 'وزن', value: `${formatNumber(laptop.weightKg)} کیلوگرم` },
     { label: 'سیستم‌عامل', value: laptop.os },
     { label: 'گارانتی', value: laptop.warrantyFa },
   ];
@@ -102,7 +102,7 @@ export function LaptopDetailPage() {
                     key={img + idx}
                     type="button"
                     onClick={() => setActiveImageIdx(idx)}
-                    aria-label={`تصویر ${toPersianDigits(idx + 1)}`}
+                    aria-label={`تصویر ${formatNumber(idx + 1)}`}
                     className={`w-24 aspect-[4/3] rounded-xl overflow-hidden border transition-all cursor-pointer ${
                       activeImageIdx === idx
                         ? 'border-accent ring-2 ring-accent/30'

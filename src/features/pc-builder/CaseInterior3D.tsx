@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ChevronDown, ChevronUp, Eye, EyeOff, Layers, RotateCcw } from 'lucide-react';
 import type { PCBuild } from '@/src/types';
-import { toPersianDigits } from '@/src/utils/format';
+import { formatNumber } from '@/src/utils/format';
 import { buildPcMeshGroup, type BuiltPcSceneRefs } from './three/buildPcMeshGroup';
 import { createContactShadowTexture } from './three/materialsAndTextures';
 
@@ -384,7 +384,7 @@ export function CaseInterior3D({ build }: CaseInterior3DProps) {
             ·
           </span>
           <span className="text-ink-muted tabular-nums">
-            {toPersianDigits(installedCount)} از {toPersianDigits(8)} قطعه نصب‌شده
+            {formatNumber(installedCount)} از {formatNumber(8)} قطعه نصب‌شده
           </span>
         </div>
         <div className="hidden sm:block rounded-xl bg-surface/90 border border-line px-3 py-1.5 text-[11px] text-ink-muted shadow-soft">

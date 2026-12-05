@@ -10,7 +10,7 @@ import type {
   PsuPart,
   RamPart,
 } from '@/src/types';
-import { toPersianDigits } from '@/src/utils/format';
+import { formatNumber } from '@/src/utils/format';
 
 export interface PowerEstimate {
   partsTdpW: number;
@@ -149,7 +149,7 @@ export function checkPartCompatibility(
       }
       if (currentBuild.ram.sticks > mb.ramSlots) {
         reasons.push(
-          `تعداد اسلات رم (${toPersianDigits(mb.ramSlots)}) کمتر از ماژول‌های رم انتخابی (${toPersianDigits(currentBuild.ram.sticks)}) است.`
+          `تعداد اسلات رم (${formatNumber(mb.ramSlots)}) کمتر از ماژول‌های رم انتخابی (${formatNumber(currentBuild.ram.sticks)}) است.`
         );
       }
     }
@@ -170,7 +170,7 @@ export function checkPartCompatibility(
       }
       if (ram.sticks > currentBuild.motherboard.ramSlots) {
         reasons.push(
-          `این کیت شامل ${toPersianDigits(ram.sticks)} ماژول است، اما مادربرد فقط ${toPersianDigits(currentBuild.motherboard.ramSlots)} اسلات رم دارد.`
+          `این کیت شامل ${formatNumber(ram.sticks)} ماژول است، اما مادربرد فقط ${formatNumber(currentBuild.motherboard.ramSlots)} اسلات رم دارد.`
         );
       }
     }
@@ -180,7 +180,7 @@ export function checkPartCompatibility(
     const gpu = candidate as GpuPart;
     if (currentBuild.case && gpu.lengthMm > currentBuild.case.maxGpuLengthMm) {
       reasons.push(
-        `طول کارت گرافیک (${toPersianDigits(gpu.lengthMm)} میلی‌متر) بیشتر از فضای مجاز کیس (${toPersianDigits(currentBuild.case.maxGpuLengthMm)} میلی‌متر) است.`
+        `طول کارت گرافیک (${formatNumber(gpu.lengthMm)} میلی‌متر) بیشتر از فضای مجاز کیس (${formatNumber(currentBuild.case.maxGpuLengthMm)} میلی‌متر) است.`
       );
     }
   }
@@ -197,12 +197,12 @@ export function checkPartCompatibility(
     }
     if (currentBuild.gpu && currentBuild.gpu.lengthMm > pcCase.maxGpuLengthMm) {
       reasons.push(
-        `فضای گرافیک این کیس (${toPersianDigits(pcCase.maxGpuLengthMm)} م‌م) برای کارت انتخابی (${toPersianDigits(currentBuild.gpu.lengthMm)} م‌م) کافی نیست.`
+        `فضای گرافیک این کیس (${formatNumber(pcCase.maxGpuLengthMm)} م‌م) برای کارت انتخابی (${formatNumber(currentBuild.gpu.lengthMm)} م‌م) کافی نیست.`
       );
     }
     if (currentBuild.cooler && currentBuild.cooler.heightMm > pcCase.maxCoolerHeightMm) {
       reasons.push(
-        `حداکثر ارتفاع خنک‌کننده کیس (${toPersianDigits(pcCase.maxCoolerHeightMm)} م‌م) از ارتفاع خنک‌کننده انتخابی (${toPersianDigits(currentBuild.cooler.heightMm)} م‌م) کمتر است.`
+        `حداکثر ارتفاع خنک‌کننده کیس (${formatNumber(pcCase.maxCoolerHeightMm)} م‌م) از ارتفاع خنک‌کننده انتخابی (${formatNumber(currentBuild.cooler.heightMm)} م‌م) کمتر است.`
       );
     }
   }
@@ -216,7 +216,7 @@ export function checkPartCompatibility(
     }
     if (currentBuild.case && cooler.heightMm > currentBuild.case.maxCoolerHeightMm) {
       reasons.push(
-        `ارتفاع خنک‌کننده (${toPersianDigits(cooler.heightMm)} میلی‌متر) از سقف مجاز کیس (${toPersianDigits(currentBuild.case.maxCoolerHeightMm)} میلی‌متر) بیشتر است.`
+        `ارتفاع خنک‌کننده (${formatNumber(cooler.heightMm)} میلی‌متر) از سقف مجاز کیس (${formatNumber(currentBuild.case.maxCoolerHeightMm)} میلی‌متر) بیشتر است.`
       );
     }
   }
@@ -227,7 +227,7 @@ export function checkPartCompatibility(
     const estimate = calculateEstimatedWattage(hypothetical);
     if (psu.wattage < estimate.recommendedMinimumW) {
       reasons.push(
-        `توان ${toPersianDigits(psu.wattage)} وات برای مصرف تخمینی با حاشیه اطمینان (${toPersianDigits(estimate.recommendedMinimumW)} وات) کافی نیست.`
+        `توان ${formatNumber(psu.wattage)} وات برای مصرف تخمینی با حاشیه اطمینان (${formatNumber(estimate.recommendedMinimumW)} وات) کافی نیست.`
       );
     }
   } else if (currentBuild.psu) {
@@ -235,7 +235,7 @@ export function checkPartCompatibility(
     const estimate = calculateEstimatedWattage(hypothetical);
     if (currentBuild.psu.wattage < estimate.recommendedMinimumW) {
       reasons.push(
-        `با انتخاب این قطعه، توان مورد نیاز به ${toPersianDigits(estimate.recommendedMinimumW)} وات می‌رسد که از پاور فعلی (${toPersianDigits(currentBuild.psu.wattage)} وات) بیشتر است.`
+        `با انتخاب این قطعه، توان مورد نیاز به ${formatNumber(estimate.recommendedMinimumW)} وات می‌رسد که از پاور فعلی (${formatNumber(currentBuild.psu.wattage)} وات) بیشتر است.`
       );
     }
   }
@@ -269,7 +269,7 @@ export function evaluateBuildCompatibility(build: PCBuild): BuildEvaluation {
       issues.push({
         id: 'ram-mb-slots',
         categories: ['ram', 'motherboard'],
-        messageFa: `تعداد ماژول رم (${toPersianDigits(build.ram.sticks)}) بیشتر از تعداد اسلات مادربرد (${toPersianDigits(build.motherboard.ramSlots)}) است.`,
+        messageFa: `تعداد ماژول رم (${formatNumber(build.ram.sticks)}) بیشتر از تعداد اسلات مادربرد (${formatNumber(build.motherboard.ramSlots)}) است.`,
       });
     }
   }
@@ -290,7 +290,7 @@ export function evaluateBuildCompatibility(build: PCBuild): BuildEvaluation {
     issues.push({
       id: 'gpu-case-length',
       categories: ['gpu', 'case'],
-      messageFa: `طول کارت گرافیک (${toPersianDigits(build.gpu.lengthMm)} م‌م) بیشتر از فضای کیس (${toPersianDigits(build.case.maxGpuLengthMm)} م‌م) است.`,
+      messageFa: `طول کارت گرافیک (${formatNumber(build.gpu.lengthMm)} م‌م) بیشتر از فضای کیس (${formatNumber(build.case.maxGpuLengthMm)} م‌م) است.`,
     });
   }
 
@@ -306,7 +306,7 @@ export function evaluateBuildCompatibility(build: PCBuild): BuildEvaluation {
     issues.push({
       id: 'cooler-case-height',
       categories: ['cooler', 'case'],
-      messageFa: `ارتفاع خنک‌کننده (${toPersianDigits(build.cooler.heightMm)} م‌م) از سقف مجاز کیس (${toPersianDigits(build.case.maxCoolerHeightMm)} م‌م) بیشتر است.`,
+      messageFa: `ارتفاع خنک‌کننده (${formatNumber(build.cooler.heightMm)} م‌م) از سقف مجاز کیس (${formatNumber(build.case.maxCoolerHeightMm)} م‌م) بیشتر است.`,
     });
   }
 
@@ -315,7 +315,7 @@ export function evaluateBuildCompatibility(build: PCBuild): BuildEvaluation {
     issues.push({
       id: 'psu-wattage',
       categories: ['psu'],
-      messageFa: `توان پاور انتخابی (${toPersianDigits(build.psu.wattage)} وات) کمتر از توان پیشنهادی سیستم (${toPersianDigits(power.recommendedMinimumW)} وات) است.`,
+      messageFa: `توان پاور انتخابی (${formatNumber(build.psu.wattage)} وات) کمتر از توان پیشنهادی سیستم (${formatNumber(power.recommendedMinimumW)} وات) است.`,
     });
   }
 

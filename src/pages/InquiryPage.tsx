@@ -1,3 +1,4 @@
+import { PageHero } from '@/src/components/PageHero';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { Cpu, Laptop as LaptopIcon, Send, Trash2 } from 'lucide-react';
@@ -7,7 +8,7 @@ import { useInquiryModal } from '@/src/components/InquiryModal';
 import { ProductImage } from '@/src/components/ProductImage';
 import { STUDIO_IMAGES } from '@/src/data/laptops';
 import { useInquiryList } from '@/src/hooks/useInquiryList';
-import { formatBuildSummaryLines, formatStorageCapacity, toPersianDigits } from '@/src/utils/format';
+import { formatBuildSummaryLines, formatStorageCapacity, formatNumber } from '@/src/utils/format';
 
 export function InquiryPage() {
   const { items, removeItem, clearList } = useInquiryList();
@@ -23,18 +24,19 @@ export function InquiryPage() {
         />
       </Helmet>
 
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-line">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">لیست استعلام قیمت</h1>
-            <p className="mt-1.5 text-sm text-ink-muted tabular-nums">
-              {items.length > 0
-                ? `${toPersianDigits(items.length)} مورد برای استعلام قیمت یکجا ذخیره شده است.`
-                : 'لیست استعلام شما در حال حاضر خالی است.'}
-            </p>
-          </div>
+      <PageHero
+        title="لیست استعلام قیمت"
+        image={STUDIO_IMAGES.businessSlate}
+        description={
+          items.length > 0
+            ? `${formatNumber(items.length)} مورد برای استعلام قیمت یکجا ذخیره شده است.`
+            : 'لیست استعلام شما در حال حاضر خالی است.'
+        }
+      />
 
-          {items.length > 0 && (
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+        {items.length > 0 && (
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-line">
             <div className="flex items-center gap-3">
               <Button variant="ghost" size="sm" onClick={clearList}>
                 <Trash2 className="w-4 h-4" />
@@ -45,8 +47,8 @@ export function InquiryPage() {
                 <span>ارسال درخواست استعلام برای همه</span>
               </Button>
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {items.length === 0 ? (
           <Card className="mt-10 p-10 text-center space-y-5">
@@ -95,7 +97,7 @@ export function InquiryPage() {
                         {l.titleFa}
                       </Link>
                       <p className="mt-1.5 text-xs text-ink-muted tabular-nums">
-                        {l.cpu} · رم {toPersianDigits(l.ramGb)} گیگ ·{' '}
+                        {l.cpu} · رم {formatNumber(l.ramGb)} گیگ ·{' '}
                         {formatStorageCapacity(l.storageGb)} · {l.gpu}
                       </p>
                     </div>
@@ -135,7 +137,7 @@ export function InquiryPage() {
                       </div>
                       <div>
                         <p className="text-xs font-medium text-ink-muted tabular-nums">
-                          سیستم اسمبل‌شده · توان تخمینی {toPersianDigits(item.estimatedWattageW)} وات
+                          سیستم اسمبل‌شده · توان تخمینی {formatNumber(item.estimatedWattageW)} وات
                         </p>
                         <h2 className="mt-1 text-base font-bold text-ink">{item.titleFa}</h2>
                       </div>

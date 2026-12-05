@@ -1,12 +1,22 @@
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { Cpu, Laptop, ShieldCheck, Wrench } from 'lucide-react';
-import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
-import { ProductImage } from '@/src/components/ProductImage';
+import { PAGE_HERO_ACTION_CLASS, PageHero } from '@/src/components/PageHero';
 import { STUDIO_IMAGES } from '@/src/data/laptops';
 import { STORE_PILLARS } from '@/src/data/storeInfo';
-import { toPersianDigits } from '@/src/utils/format';
+import { formatNumber } from '@/src/utils/format';
+
+const HERO_LINKS = [
+  { to: '/build', label: 'اسمبل آنلاین کیس', icon: Cpu },
+  { to: '/laptops', label: 'مشاهده لپ‌تاپ‌ها', icon: Laptop },
+];
+
+const STATS = [
+  { value: `+${formatNumber(1500)}`, label: 'سیستم اسمبل‌شده و تست‌شده برای استودیوها و گیمرها' },
+  { value: `${formatNumber(24)} ساعت`, label: 'تست پایداری حرارتی و بار کامل پیش از تحویل کیس' },
+  { value: `${formatNumber(100)}٪`, label: 'تضمین اصالت فیزیکی کالا و گارانتی معتبر' },
+];
 
 export function AboutPage() {
   return (
@@ -19,65 +29,33 @@ export function AboutPage() {
         />
       </Helmet>
 
+      <PageHero
+        title="انتخاب سخت‌افزار بر پایه مهندسی، نه حدس و گمان"
+        image={STUDIO_IMAGES.pcChassis}
+        description="easy1 ساخته شد تا خرید لپ‌تاپ و اسمبل سیستم ساده شود: به جای لیست‌های گیج‌کننده، مشاوره فنی دقیق، بررسی واقعی سازگاری قطعات و قیمت شفاف همان روز."
+      >
+        {HERO_LINKS.map(({ to, label, icon: Icon }) => (
+          <Link
+            key={to}
+            to={to}
+            className={PAGE_HERO_ACTION_CLASS}
+          >
+            <Icon className="h-4 w-4 text-accent-ink" />
+            <span>{label}</span>
+          </Link>
+        ))}
+      </PageHero>
+
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 lg:py-16 space-y-14">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-5">
-            <p className="text-sm font-semibold text-accent-ink">درباره easy1</p>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-ink leading-snug">
-              انتخاب سخت‌افزار بر پایه مهندسی، نه حدس و گمان
-            </h1>
-            <p className="text-base text-ink-muted leading-relaxed">
-              فروشگاه easy1 با هدف ساده‌سازی فرآیند انتخاب و خرید لپ‌تاپ و اسمبل سیستم‌های تخصصی
-              شکل گرفت. ما به جای ارائه لیست‌های گیج‌کننده و قیمت‌های غیرواقعی، تمرکز خود را بر
-              مشاوره فنی دقیق، بررسی سازگاری واقعی قطعات و اعلام قیمت شفاف لحظه‌ای گذاشته‌ایم.
-            </p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link to="/build">
-                <Button>
-                  <Cpu className="w-4 h-4" />
-                  <span>اسمبل آنلاین کیس</span>
-                </Button>
-              </Link>
-              <Link to="/laptops">
-                <Button variant="outline">
-                  <Laptop className="w-4 h-4" />
-                  <span>مشاهده لپ‌تاپ‌ها</span>
-                </Button>
-              </Link>
+        <dl className="grid grid-cols-1 gap-8 border-b border-line pb-12 sm:grid-cols-3">
+          {STATS.map((stat) => (
+            <div key={stat.label} className="border-r-4 border-accent pr-5">
+              <dt className="sr-only">{stat.label}</dt>
+              <dd className="text-4xl font-extrabold text-accent-ink tabular-nums">{stat.value}</dd>
+              <dd className="mt-2 text-sm leading-relaxed text-ink-muted">{stat.label}</dd>
             </div>
-          </div>
-
-          <div className="lg:col-span-6">
-            <div className="h-full min-h-[260px] rounded-2xl overflow-hidden border border-line bg-surface-muted shadow-card">
-              <ProductImage
-                src={STUDIO_IMAGES.pcChassis}
-                alt="نمونه سیستم اسمبل‌شده مهندسی در easy1"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <Card>
-            <p className="text-3xl font-extrabold text-ink tabular-nums">
-              +{toPersianDigits(1500)}
-            </p>
-            <p className="mt-2 text-sm text-ink-muted">سیستم اسمبل‌شده و تست‌شده برای استودیوها و گیمرها</p>
-          </Card>
-          <Card>
-            <p className="text-3xl font-extrabold text-ink tabular-nums">
-              {toPersianDigits(24)} ساعت
-            </p>
-            <p className="mt-2 text-sm text-ink-muted">تست پایداری حرارتی و بار کامل پیش از تحویل کیس</p>
-          </Card>
-          <Card>
-            <p className="text-3xl font-extrabold text-ink tabular-nums">
-              {toPersianDigits(100)}٪
-            </p>
-            <p className="mt-2 text-sm text-ink-muted">تضمین اصالت فیزیکی کالا و گارانتی معتبر</p>
-          </Card>
-        </div>
+          ))}
+        </dl>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           {STORE_PILLARS.map((pillar, idx) => (

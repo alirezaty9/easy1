@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeftRight, Trash2, X } from 'lucide-react';
 import { Button } from '@/src/components/Button';
 import { MAX_COMPARE_ITEMS, useCompareList } from '@/src/hooks/useCompareList';
-import { toPersianDigits } from '@/src/utils/format';
+import { formatNumber } from '@/src/utils/format';
 
 export function CompareTray() {
   const { compareLaptops, removeFromCompare, clearCompare } = useCompareList();
@@ -48,7 +48,7 @@ export function CompareTray() {
                   </div>
                 ))}
                 <span className="text-[11px] text-ink-muted whitespace-nowrap shrink-0 tabular-nums">
-                  ({toPersianDigits(compareLaptops.length)}/{toPersianDigits(MAX_COMPARE_ITEMS)})
+                  ({formatNumber(compareLaptops.length)}/{formatNumber(MAX_COMPARE_ITEMS)})
                 </span>
               </div>
             </div>
@@ -66,7 +66,7 @@ export function CompareTray() {
                 <Button size="sm">
                   <ArrowLeftRight className="w-4 h-4" />
                   <span>
-                    مقایسه ({toPersianDigits(compareLaptops.length)})
+                    مقایسه ({formatNumber(compareLaptops.length)})
                   </span>
                 </Button>
               </Link>

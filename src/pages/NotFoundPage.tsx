@@ -2,18 +2,18 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { Cpu, Home, Laptop } from 'lucide-react';
 import { Button } from '@/src/components/Button';
-import { toPersianDigits } from '@/src/utils/format';
+import { formatNumber } from '@/src/utils/format';
 
 export function NotFoundPage() {
   return (
     <>
       <Helmet>
-        <title>صفحه یافت نشد (۴۰۴) | easy1</title>
+        <title>صفحه یافت نشد (404) | easy1</title>
       </Helmet>
 
       <div className="mx-auto max-w-2xl px-4 py-24 text-center space-y-6">
         <p className="text-5xl font-extrabold text-accent-ink tabular-nums">
-          {toPersianDigits(404)}
+          {formatNumber(404)}
         </p>
         <h1 className="text-2xl sm:text-3xl font-bold text-ink">صفحه مورد نظر پیدا نشد</h1>
         <p className="text-sm sm:text-base text-ink-muted leading-relaxed">

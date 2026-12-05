@@ -3,7 +3,7 @@ import { ArrowLeftRight, Bookmark, Check } from 'lucide-react';
 import { useCompareList } from '@/src/hooks/useCompareList';
 import { useInquiryList } from '@/src/hooks/useInquiryList';
 import type { Laptop } from '@/src/types';
-import { USE_CASE_LABELS, formatStorageCapacity, toPersianDigits } from '@/src/utils/format';
+import { USE_CASE_LABELS, formatStorageCapacity, formatNumber } from '@/src/utils/format';
 import { Button } from './Button';
 import { Card } from './Card';
 import { useInquiryModal } from './InquiryModal';
@@ -48,8 +48,8 @@ export function LaptopCard({ laptop }: LaptopCardProps) {
         </Link>
 
         <p className="mt-1.5 text-xs text-ink-muted line-clamp-2 leading-relaxed tabular-nums">
-          {laptop.cpu} · رم {toPersianDigits(laptop.ramGb)} گیگ ·{' '}
-          {formatStorageCapacity(laptop.storageGb)} · {toPersianDigits(laptop.screenSizeInch)} اینچ
+          {laptop.cpu} · رم {formatNumber(laptop.ramGb)} گیگ ·{' '}
+          {formatStorageCapacity(laptop.storageGb)} · {formatNumber(laptop.screenSizeInch)} اینچ
         </p>
 
         <div className="mt-auto pt-5 flex items-center gap-2">

@@ -201,3 +201,9 @@ export interface InquiryFormPayload {
   phone: string;
   note: string;
 }
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}

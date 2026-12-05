@@ -14,7 +14,7 @@ import {
   formatBuildSummaryLines,
   formatStorageCapacity,
   normalizeDigitsToEnglish,
-  toPersianDigits,
+  formatNumber,
   validateIranianMobile,
 } from '@/src/utils/format';
 import { Button } from './Button';
@@ -38,7 +38,7 @@ function buildSummaryLines(target: InquiryTarget | null): string[] {
     const l = target.laptop;
     return [
       `${l.titleFa} (${l.modelName})`,
-      `${l.cpu} · رم ${toPersianDigits(l.ramGb)} گیگابایت · ${formatStorageCapacity(l.storageGb)} · ${l.gpu}`,
+      `${l.cpu} · رم ${formatNumber(l.ramGb)} گیگابایت · ${formatStorageCapacity(l.storageGb)} · ${l.gpu}`,
     ];
   }
   if (target.kind === 'pc-build') {
@@ -46,18 +46,18 @@ function buildSummaryLines(target: InquiryTarget | null): string[] {
     return [
       target.titleFa ?? 'سیستم اسمبل‌شده سفارشی easy1',
       ...lines,
-      `مصرف تخمینی با حاشیه اطمینان: ${toPersianDigits(target.estimatedWattageW)} وات`,
+      `مصرف تخمینی با حاشیه اطمینان: ${formatNumber(target.estimatedWattageW)} وات`,
     ];
   }
   const lines: string[] = [];
   target.items.forEach((item, index) => {
-    const num = toPersianDigits(index + 1);
+    const num = formatNumber(index + 1);
     if (item.kind === 'laptop') {
       lines.push(`${num}. لپ‌تاپ ${item.laptop.titleFa} (${item.laptop.modelName})`);
     } else {
       const partCount = formatBuildSummaryLines(item.build).length;
       lines.push(
-        `${num}. ${item.titleFa} (${toPersianDigits(partCount)} قطعه · توان تخمینی ${toPersianDigits(item.estimatedWattageW)} وات)`
+        `${num}. ${item.titleFa} (${formatNumber(partCount)} قطعه · توان تخمینی ${formatNumber(item.estimatedWattageW)} وات)`
       );
       formatBuildSummaryLines(item.build).forEach((partLine) => {
         lines.push(`   - ${partLine}`);
@@ -115,7 +115,7 @@ export function InquiryModalProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (!validateIranianMobile(phone)) {
-      setErrorMsg('شماره موبایل معتبر نیست. فرمت صحیح مانند ۰۹۱۲۳۴۵۶۷۸۹ است.');
+      setErrorMsg('شماره موبایل معتبر نیست. فرمت صحیح مانند 09123456789 است.');
       return;
     }
     setErrorMsg(null);
@@ -141,7 +141,7 @@ export function InquiryModalProvider({ children }: { children: ReactNode }) {
                   درخواست شما ثبت شد، به‌زودی با شما تماس می‌گیریم
                 </p>
                 <p className="mt-1 text-sm opacity-90">
-                  در ساعات کاری معمولاً ظرف کمتر از ۳۰ دقیقه قیمت نهایی و شرایط گارانتی اعلام می‌شود.
+                  در ساعات کاری معمولاً ظرف کمتر از 30 دقیقه قیمت نهایی و شرایط گارانتی اعلام می‌شود.
                 </p>
               </div>
             </div>

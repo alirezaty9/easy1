@@ -4,11 +4,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ClipboardList, Menu, Moon, Sun, X } from 'lucide-react';
 import { useInquiryList } from '@/src/hooks/useInquiryList';
 import { useTheme } from '@/src/hooks/useTheme';
-import { toPersianDigits } from '@/src/utils/format';
+import { formatNumber } from '@/src/utils/format';
 
 const NAV_LINKS = [
   { to: '/', label: 'خانه' },
   { to: '/laptops', label: 'لپ‌تاپ‌ها' },
+  { to: '/compare', label: 'مقایسه لپ‌تاپ' },
   { to: '/build', label: 'اسمبل آنلاین' },
   { to: '/about', label: 'درباره ما' },
   { to: '/contact', label: 'تماس با ما' },
@@ -29,14 +30,19 @@ export function Header() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
         <Link
           to="/"
-          className="text-xl font-extrabold tracking-tight text-ink whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg px-1"
+          dir="ltr"
+          aria-label="easy1، صفحه اول"
+          className="inline-flex items-center gap-1 text-xl font-extrabold tracking-tight text-ink whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg px-1"
         >
-          easy1
+          <span>easy</span>
+          <span className="inline-flex h-7 w-7 -rotate-6 items-center justify-center rounded-lg bg-accent text-base text-on-accent">
+            1
+          </span>
         </Link>
 
         <nav
           aria-label="منوی اصلی"
-          className="hidden md:flex items-center gap-6 text-sm font-medium"
+          className="hidden md:flex items-center gap-1 text-sm font-medium"
         >
           {NAV_LINKS.map((link) => (
             <NavLink
@@ -44,10 +50,10 @@ export function Header() {
               to={link.to}
               end={link.to === '/'}
               className={({ isActive }) =>
-                `whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
+                `whitespace-nowrap shrink-0 rounded-full px-3 py-1.5 transition-colors ${
                   isActive
-                    ? 'text-ink border-accent font-semibold'
-                    : 'text-ink-muted border-transparent hover:text-ink'
+                    ? 'bg-accent-subtle text-accent-ink font-semibold'
+                    : 'text-ink-muted hover:bg-surface-muted hover:text-ink'
                 }`
               }
             >
@@ -74,7 +80,7 @@ export function Header() {
             <span>لیست استعلام</span>
             {items.length > 0 && (
               <span className="tabular-nums font-bold">
-                ({toPersianDigits(items.length)})
+                ({formatNumber(items.length)})
               </span>
             )}
           </Link>

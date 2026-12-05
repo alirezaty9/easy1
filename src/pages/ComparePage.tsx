@@ -1,3 +1,4 @@
+import { PageHero } from '@/src/components/PageHero';
 import { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -15,11 +16,11 @@ import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
 import { useInquiryModal } from '@/src/components/InquiryModal';
 import { ProductImage } from '@/src/components/ProductImage';
-import { LAPTOPS } from '@/src/data/laptops';
+import { LAPTOPS, STUDIO_IMAGES } from '@/src/data/laptops';
 import { MAX_COMPARE_ITEMS, useCompareList } from '@/src/hooks/useCompareList';
 import { useInquiryList } from '@/src/hooks/useInquiryList';
 import type { Laptop } from '@/src/types';
-import { USE_CASE_LABELS, formatStorageCapacity, toPersianDigits } from '@/src/utils/format';
+import { USE_CASE_LABELS, formatStorageCapacity, formatNumber } from '@/src/utils/format';
 
 interface CompareRowDef {
   id: string;
@@ -47,7 +48,7 @@ const COMPARE_ROWS: CompareRowDef[] = [
   {
     id: 'ram',
     labelFa: 'حافظه رم (RAM)',
-    getValue: (l) => `${toPersianDigits(l.ramGb)} گیگابایت (${l.ramType})`,
+    getValue: (l) => `${formatNumber(l.ramGb)} گیگابایت (${l.ramType})`,
     getCompareKey: (l) => `${l.ramGb}-${l.ramType}`,
   },
   {
@@ -64,12 +65,12 @@ const COMPARE_ROWS: CompareRowDef[] = [
   {
     id: 'display',
     labelFa: 'صفحه‌نمایش',
-    getValue: (l) => `${toPersianDigits(l.screenSizeInch)} اینچ · ${l.displaySpec}`,
+    getValue: (l) => `${formatNumber(l.screenSizeInch)} اینچ · ${l.displaySpec}`,
   },
   {
     id: 'refresh',
     labelFa: 'نرخ نوسازی تصویر',
-    getValue: (l) => `${toPersianDigits(l.refreshRateHz)} هرتز`,
+    getValue: (l) => `${formatNumber(l.refreshRateHz)} هرتز`,
     getCompareKey: (l) => String(l.refreshRateHz),
   },
   {
@@ -80,13 +81,13 @@ const COMPARE_ROWS: CompareRowDef[] = [
   {
     id: 'battery',
     labelFa: 'ظرفیت باتری',
-    getValue: (l) => `${toPersianDigits(l.batteryWh)} وات‌ساعت`,
+    getValue: (l) => `${formatNumber(l.batteryWh)} وات‌ساعت`,
     getCompareKey: (l) => String(l.batteryWh),
   },
   {
     id: 'weight',
     labelFa: 'وزن دستگاه',
-    getValue: (l) => `${toPersianDigits(l.weightKg)} کیلوگرم`,
+    getValue: (l) => `${formatNumber(l.weightKg)} کیلوگرم`,
     getCompareKey: (l) => String(l.weightKg),
   },
   {
@@ -172,18 +173,15 @@ export function ComparePage() {
         />
       </Helmet>
 
+      <PageHero
+        title="مقایسه مشخصات لپ‌تاپ‌ها"
+        image={STUDIO_IMAGES.creatorPro}
+        description={`می‌توانید تا ${formatNumber(MAX_COMPARE_ITEMS)} لپ‌تاپ را به‌صورت هم‌زمان از نظر پردازنده، رم، نمایشگر، گرافیک و وزن مقایسه کنید.`}
+      />
+
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 lg:py-12 space-y-8">
         {/* Page Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-line">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">
-              مقایسه مشخصات لپ‌تاپ‌ها
-            </h1>
-            <p className="mt-1.5 text-sm text-ink-muted tabular-nums">
-              می‌توانید تا {toPersianDigits(MAX_COMPARE_ITEMS)} لپ‌تاپ را به‌صورت هم‌زمان از نظر
-              پردازنده، رم، نمایشگر، گرافیک و وزن مقایسه کنید.
-            </p>
-          </div>
 
           <div className="flex flex-wrap items-center gap-3">
             {compareLaptops.length >= 2 && (
@@ -209,31 +207,56 @@ export function ComparePage() {
           </div>
         </div>
 
-        {/* Add Laptop Selector Bar */}
-        {compareLaptops.length < MAX_COMPARE_ITEMS && unselectedLaptops.length > 0 && (
-          <Card padding="sm" className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <label
-              htmlFor="add-compare-laptop"
-              className="text-sm font-semibold text-ink whitespace-nowrap shrink-0 flex items-center gap-2"
-            >
-              <Plus className="w-4 h-4 text-accent-ink" />
-              <span>افزودن لپ‌تاپ به مقایسه:</span>
-            </label>
-            <select
-              id="add-compare-laptop"
-              value={selectedAddId}
-              onChange={(e) => handleAddLaptopFromSelect(e.target.value)}
-              className="flex-1 h-10 px-3 rounded-xl bg-surface-muted border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
-            >
-              <option value="">یک مدل را برای مقایسه انتخاب کنید...</option>
-              {unselectedLaptops.map((laptop) => (
-                <option key={laptop.id} value={laptop.id}>
-                  {laptop.brand} — {laptop.titleFa} ({laptop.cpu})
-                </option>
-              ))}
-            </select>
-          </Card>
-        )}
+        {/* Selected models + add selector */}
+        <Card padding="sm" className="space-y-3">
+          <p className="text-sm font-semibold text-ink tabular-nums">
+            مدل‌های انتخاب‌شده ({formatNumber(compareLaptops.length)} از{' '}
+            {formatNumber(MAX_COMPARE_ITEMS)})
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {compareLaptops.map((laptop) => (
+              <span
+                key={laptop.id}
+                className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent-subtle py-1 pl-1 pr-1"
+              >
+                <ProductImage
+                  src={laptop.images[0] ?? ''}
+                  alt=""
+                  className="h-7 w-7 rounded-full"
+                />
+                <span className="text-xs font-semibold text-ink">{laptop.titleFa}</span>
+                <button
+                  type="button"
+                  onClick={() => removeFromCompare(laptop.id)}
+                  aria-label={`حذف ${laptop.titleFa} از مقایسه`}
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface hover:text-danger cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </span>
+            ))}
+
+            {compareLaptops.length < MAX_COMPARE_ITEMS && unselectedLaptops.length > 0 && (
+              <div className="relative">
+                <Plus className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent-ink" />
+                <select
+                  aria-label="افزودن لپ‌تاپ به مقایسه"
+                  value={selectedAddId}
+                  onChange={(e) => handleAddLaptopFromSelect(e.target.value)}
+                  className="h-9 w-36 cursor-pointer appearance-none rounded-full border border-dashed border-line-strong bg-surface pr-9 pl-4 text-xs font-semibold text-ink-muted hover:border-accent hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent"
+                >
+                  <option value="">افزودن مدل</option>
+                  {unselectedLaptops.map((laptop) => (
+                    <option key={laptop.id} value={laptop.id}>
+                      {laptop.brand} — {laptop.titleFa}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+        </Card>
 
         {/* Empty / < 1 State */}
         {compareLaptops.length === 0 ? (
