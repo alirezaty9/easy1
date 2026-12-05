@@ -23,34 +23,38 @@
   --easy-warning-subtle: #fffbeb;
   --easy-danger: #b91c1c;
   --easy-danger-subtle: #fef2f2;
+  --easy-scrim: rgb(7 27 43 / 0.45);
   --easy-shadow-soft: 0 1px 2px 0 rgb(9 9 11 / 0.04), 0 8px 24px -8px rgb(9 9 11 / 0.06);
   --easy-shadow-card: 0 1px 3px 0 rgb(9 9 11 / 0.05), 0 12px 32px -12px rgb(9 9 11 / 0.08);
 }
 
 .dark {
-  /* Brand palette: navy #071B2B, teal #167D8D, aqua #B9E4E8, grey #EEEEEE. */
-  --easy-canvas: #071b2b;
-  --easy-surface: #0c2438;
-  --easy-surface-muted: #112d44;
-  --easy-surface-elevated: #112d44;
-  --easy-ink: #eeeeee;
-  --easy-ink-muted: #a7bcc8;
-  --easy-ink-subtle: #7891a1;
-  --easy-line: #173a52;
-  --easy-line-strong: #24506b;
+  /* Brand palette: navy #071B2B, teal #167D8D, aqua #B9E4E8, grey #EEEEEE.
+     Dark mode uses a desaturated navy and slightly dimmed text so long reading
+     does not glare; surfaces step up in clear lightness levels. */
+  --easy-canvas: #0d1820;
+  --easy-surface: #131f28;
+  --easy-surface-muted: #18252f;
+  --easy-surface-elevated: #1c2a35;
+  --easy-ink: #dde4e8;
+  --easy-ink-muted: #9fadb6;
+  --easy-ink-subtle: #7a8a94;
+  --easy-line: #233340;
+  --easy-line-strong: #314553;
   --easy-accent: #167d8d;
-  --easy-accent-hover: #1e98ab;
-  --easy-accent-subtle: rgb(22 125 141 / 0.22);
-  --easy-accent-ink: #b9e4e8;
+  --easy-accent-hover: #1b8d9e;
+  --easy-accent-subtle: rgb(22 125 141 / 0.16);
+  --easy-accent-ink: #8ccdd4;
   --easy-on-accent: #ffffff;
-  --easy-success: #4ade80;
-  --easy-success-subtle: rgb(74 222 128 / 0.1);
-  --easy-warning: #fbbf24;
-  --easy-warning-subtle: rgb(251 191 36 / 0.1);
-  --easy-danger: #f87171;
-  --easy-danger-subtle: rgb(248 113 113 / 0.1);
-  --easy-shadow-soft: 0 1px 2px 0 rgb(0 0 0 / 0.35), 0 8px 24px -8px rgb(0 0 0 / 0.45);
-  --easy-shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 16px 36px -12px rgb(0 0 0 / 0.55);
+  --easy-success: #6cc792;
+  --easy-success-subtle: rgb(108 199 146 / 0.1);
+  --easy-warning: #e3b45c;
+  --easy-warning-subtle: rgb(227 180 92 / 0.1);
+  --easy-danger: #e88989;
+  --easy-danger-subtle: rgb(232 137 137 / 0.1);
+  --easy-scrim: rgb(0 0 0 / 0.6);
+  --easy-shadow-soft: 0 1px 2px 0 rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.4);
+  --easy-shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.35), 0 16px 36px -12px rgb(0 0 0 / 0.5);
 }
 
 @theme {
@@ -75,6 +79,7 @@
   --color-warning-subtle: var(--easy-warning-subtle);
   --color-danger: var(--easy-danger);
   --color-danger-subtle: var(--easy-danger-subtle);
+  --color-scrim: var(--easy-scrim);
   --shadow-soft: var(--easy-shadow-soft);
   --shadow-card: var(--easy-shadow-card);
 }

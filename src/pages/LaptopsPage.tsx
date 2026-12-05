@@ -365,7 +365,7 @@ export function LaptopsPage() {
       {mobileFiltersOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex justify-end">
           <div
-            className="fixed inset-0 bg-ink/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-scrim backdrop-blur-xs"
             onClick={() => setMobileFiltersOpen(false)}
           />
           <div className="relative z-10 w-80 max-w-full h-full bg-surface border-r border-line p-5 overflow-y-auto shadow-card">
