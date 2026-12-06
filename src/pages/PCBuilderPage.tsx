@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -15,6 +15,8 @@ import {
 import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
 import { useInquiryModal } from '@/src/components/InquiryModal';
+import { Pagination } from '@/src/components/Pagination';
+import { SearchInput } from '@/src/components/SearchInput';
 import { PAGE_HERO_ACTION_CLASS, PageHero } from '@/src/components/PageHero';
 import { STUDIO_IMAGES } from '@/src/data/laptops';
 import { ALL_PC_PARTS } from '@/src/data/pcParts';
@@ -27,7 +29,6 @@ import {
   evaluateBuildCompatibility,
 } from '@/src/features/pc-builder/compatibility';
 import { PartCard } from '@/src/features/pc-builder/PartCard';
-import { SearchInput } from '@/src/components/SearchInput';
 import {
   decodeBuildFromSearchParams,
   deserializeBuildIds,
@@ -40,6 +41,7 @@ import { PC_CATEGORY_META, formatNumber } from '@/src/utils/format';
 
 const BUILD_STORAGE_KEY = 'easy1_pc_build_v1';
 const FIRST_STEP: PcPartCategory = PC_CATEGORY_META[0].key;
+const PARTS_PER_PAGE = 6;
 
 /** True when every word the user typed appears in the part's brand, name, Persian title or short spec. */
 function partMatchesQuery(part: AnyPcPart, query: string): boolean {
@@ -83,7 +85,8 @@ function firstOpenStep(build: PCBuild): WizardStepId {
 
 export function PCBuilderPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [showIncompatible, setShowIncompatible] = useState(false);
+  const [partsPage, setPartsPage] = useState(1);
+  const partListRef = useRef<HTMLElement>(null);
   const [copiedShareLink, setCopiedShareLink] = useState(false);
   const [addedToInquiry, setAddedToInquiry] = useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
@@ -120,7 +123,7 @@ export function PCBuilderPage() {
   }, [build, setSearchParams]);
 
   useEffect(() => {
-    setShowIncompatible(false);
+    setPartsPage(1);
     setPartQuery('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activeStep]);
@@ -150,11 +153,28 @@ export function PCBuilderPage() {
     return { selected: current?.id === part.id, count: current?.id === part.id ? 1 : 0 };
   };
 
-  // A part already in the build stays in the main list even if it no longer fits (e.g. no free slot).
-  const isShownByDefault = (e: (typeof partsWithCompatibility)[number]) =>
+  // Usable parts come first, then the ones that don't fit (each card says why).
+  // A part already in the build counts as usable even if it no longer fits (e.g. no free slot).
+  const isUsable = (e: (typeof partsWithCompatibility)[number]) =>
     e.compatibility.compatible || isPartSelected(e.part).selected;
-  const compatibleParts = partsWithCompatibility.filter(isShownByDefault);
-  const incompatibleParts = partsWithCompatibility.filter((e) => !isShownByDefault(e));
+  const compatibleParts = partsWithCompatibility.filter(isUsable);
+  const orderedParts = [...compatibleParts, ...partsWithCompatibility.filter((e) => !isUsable(e))];
+  const pageCount = Math.max(1, Math.ceil(orderedParts.length / PARTS_PER_PAGE));
+  const currentPage = Math.min(partsPage, pageCount);
+  const pageParts = orderedParts.slice(
+    (currentPage - 1) * PARTS_PER_PAGE,
+    currentPage * PARTS_PER_PAGE,
+  );
+
+  const handlePartQueryChange = (value: string) => {
+    setPartQuery(value);
+    setPartsPage(1);
+  };
+
+  const handlePartsPageChange = (nextPage: number) => {
+    setPartsPage(nextPage);
+    partListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const activeStepIndex = WIZARD_STEPS.findIndex((s) => s.id === activeStep);
   const prevStepNode = activeStepIndex > 0 ? WIZARD_STEPS[activeStepIndex - 1] : null;
@@ -325,8 +345,6 @@ export function PCBuilderPage() {
       );
     });
 
-  const listExpanded = showIncompatible || compatibleParts.length === 0;
-
   return (
     <>
       <Helmet>
@@ -464,7 +482,11 @@ export function PCBuilderPage() {
                 <CaseInterior3D build={build} />
               </div>
             ) : (
-              <section aria-label={`گزینه‌های ${activeMeta.shortTitleFa}`} className="mt-6">
+              <section
+                ref={partListRef}
+                aria-label={`گزینه‌های ${activeMeta.shortTitleFa}`}
+                className="mt-6 scroll-mt-24"
+              >
                 {activeMeta.multiSelect && (
                   <p className="mb-3 rounded-xl bg-surface-muted px-4 py-2.5 text-sm text-ink-muted">
                     از هر حافظه می‌توانید چند عدد بگذارید. با + و − تعدادش را تنظیم کنید و آخر کار «تأیید و مرحله بعد» را بزنید.
@@ -474,7 +496,7 @@ export function PCBuilderPage() {
                 <SearchInput
                   aria-label={`جستجو در ${activeMeta.shortTitleFa}`}
                   value={partQuery}
-                  onValueChange={setPartQuery}
+                  onValueChange={handlePartQueryChange}
                   placeholder={`جستجو در ${activeMeta.shortTitleFa}، مثلاً برند یا مدل`}
                   className="mb-4 sm:max-w-sm"
                 />
@@ -485,37 +507,21 @@ export function PCBuilderPage() {
                       قطعه‌ای با «{partQuery}» پیدا نشد. عبارت دیگری امتحان کنید.
                     </p>
                   </Card>
-                ) : compatibleParts.length === 0 ? (
-                  <Card className="space-y-2 text-center">
-                    <p className="text-base font-bold text-ink">
-                      هیچ گزینه‌ای با انتخاب‌های قبلی‌تان جور نیست
-                    </p>
-                    <p className="text-sm text-ink-muted">
-                      دلیلش زیر هر گزینه نوشته شده است. یکی از قطعه‌های قبلی را از خلاصه‌ی سیستم عوض کنید.
-                    </p>
-                  </Card>
                 ) : (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{renderPartList(compatibleParts)}</div>
-                )}
-
-                {incompatibleParts.length > 0 && (
-                  <div className="mt-5">
-                    <button
-                      type="button"
-                      onClick={() => setShowIncompatible((prev) => !prev)}
-                      aria-expanded={listExpanded}
-                      className="text-sm font-medium text-ink-muted underline-offset-4 hover:text-ink hover:underline cursor-pointer"
-                    >
-                      {listExpanded
-                        ? `پنهان کردن ${formatNumber(incompatibleParts.length)} گزینه‌ی ناسازگار`
-                        : `${formatNumber(incompatibleParts.length)} گزینه‌ی دیگر با انتخاب‌های قبلی‌تان جور نیست؛ نشان بده چرا`}
-                    </button>
-                    {listExpanded && (
-                      <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        {renderPartList(incompatibleParts)}
-                      </div>
+                  <>
+                    {compatibleParts.length === 0 && (
+                      <p className="mb-3 rounded-xl bg-danger-subtle px-4 py-2.5 text-sm text-danger">
+                        هیچ گزینه‌ای با انتخاب‌های قبلی‌تان جور نیست. دلیلش زیر هر گزینه نوشته شده؛ یکی از قطعه‌های قبلی را از خلاصه‌ی سیستم عوض کنید.
+                      </p>
                     )}
-                  </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{renderPartList(pageParts)}</div>
+                    <Pagination
+                      page={currentPage}
+                      pageCount={pageCount}
+                      onPageChange={handlePartsPageChange}
+                      className="mt-6"
+                    />
+                  </>
                 )}
               </section>
             )}
