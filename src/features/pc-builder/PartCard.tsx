@@ -3,6 +3,7 @@ import { AlertTriangle, Check, Minus, Plus } from 'lucide-react';
 import type { AnyPcPart } from '@/src/types';
 import { formatNumber } from '@/src/utils/format';
 import type { PartCompatibilityCheck } from './compatibility';
+import { PC_CATEGORY_ICONS } from './categoryIcons';
 import { partKeySpecs } from './keySpecs';
 
 interface PartCardProps {
@@ -23,7 +24,7 @@ const FOCUS_RING =
 
 const STEPPER_BUTTON = `inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`;
 
-/** Normalises the spacing around "·" in the short spec, for the small line under the figures. */
+/** Normalises the spacing around "·" in the short spec, for the small line under the name. */
 function specLine(spec: string): string {
   return spec
     .split(SPEC_SEPARATOR)
@@ -35,32 +36,59 @@ function specLine(spec: string): string {
 function cardClasses(compatible: boolean, highlighted: boolean): string {
   if (highlighted) return 'border-accent ring-1 ring-accent shadow-card';
   if (!compatible) return 'border-line';
-  return 'border-line hover:border-line-strong hover:shadow-card hover:-translate-y-0.5';
+  return 'border-line hover:border-line-strong hover:shadow-card';
 }
 
-/** Card top: brand and name, the three key figures side by side, then the full spec in one small line. */
-function PartBody({ part, dimmed, corner }: { part: AnyPcPart; dimmed: boolean; corner?: ReactNode }) {
+/** Category icon in a soft circle; turns solid when the part is in the build. */
+function CategoryBadge({ part, highlighted }: { part: AnyPcPart; highlighted: boolean }) {
+  const Icon = PC_CATEGORY_ICONS[part.category];
+  return (
+    <span
+      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
+        highlighted ? 'bg-accent text-on-accent' : 'bg-accent-subtle text-accent-ink'
+      }`}
+    >
+      <Icon aria-hidden="true" className="h-5 w-5" />
+    </span>
+  );
+}
+
+/** Card top: category icon, brand and name, then the three key figures as label … value rows. */
+function PartBody({
+  part,
+  dimmed,
+  highlighted,
+  corner,
+}: {
+  part: AnyPcPart;
+  dimmed: boolean;
+  highlighted: boolean;
+  corner?: ReactNode;
+}) {
+  const spec = specLine(part.shortSpecFa);
   return (
     <span className={`flex flex-1 flex-col p-5 ${dimmed ? 'opacity-55' : ''}`}>
       <span className="flex items-start justify-between gap-3">
-        <span className="min-w-0">
-          <span className="block text-xs font-medium text-ink-subtle">{part.brand}</span>
-          <span className="mt-1 block text-base font-bold leading-snug text-ink">{part.titleFa}</span>
-        </span>
+        <CategoryBadge part={part} highlighted={highlighted} />
         {corner}
       </span>
-      <span className="mt-5 grid grid-cols-3 gap-2">
+      <span className="mt-4 block text-xs font-medium text-ink-subtle">{part.brand}</span>
+      <span className="mt-1 block text-base font-bold leading-snug text-ink">{part.titleFa}</span>
+      <span title={spec} className="mt-1 block truncate text-xs text-ink-muted">
+        {spec}
+      </span>
+      <span aria-hidden="true" className="min-h-4 flex-1" />
+      <span className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
         {partKeySpecs(part).map(({ value, label }) => (
-          <span key={label} className="rounded-xl bg-surface-muted px-2 py-4 text-center">
-            <span dir="ltr" className="block text-lg font-extrabold leading-none text-ink tabular-nums">
+          <span key={label} className="flex items-baseline gap-2 text-sm">
+            <span className="text-ink-subtle">{label}</span>
+            <span aria-hidden="true" className="flex-1 border-b border-dotted border-line-strong" />
+            <span dir="ltr" className="font-bold text-ink tabular-nums">
               {value}
             </span>
-            <span className="mt-2 block text-[11px] leading-tight text-ink-subtle">{label}</span>
           </span>
         ))}
       </span>
-      <span aria-hidden="true" className="min-h-5 flex-1" />
-      <span className="block border-t border-line pt-3.5 text-xs leading-relaxed text-ink-muted">{specLine(part.shortSpecFa)}</span>
     </span>
   );
 }
@@ -99,7 +127,7 @@ export function PartCard({
   const { compatible, reasons } = compatibility;
   const highlighted = isMultiSelect ? selectedCount > 0 : isSelected;
   const showReason = !compatible && reasons.length > 0;
-  const base = `group flex h-full min-h-64 w-full flex-col overflow-hidden rounded-2xl border bg-surface text-right transition-all duration-200 ${cardClasses(compatible, highlighted)}`;
+  const base = `group flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-surface text-right transition-all duration-200 ${cardClasses(compatible, highlighted)}`;
 
   if (!isMultiSelect) {
     return (
@@ -113,6 +141,7 @@ export function PartCard({
         <PartBody
           part={part}
           dimmed={!compatible}
+          highlighted={isSelected}
           corner={
             compatible && (
               <span
@@ -137,7 +166,7 @@ export function PartCard({
   // Multi-select (storage): a counter, so a drive can be added or removed one at a time.
   return (
     <div className={base}>
-      <PartBody part={part} dimmed={!compatible && selectedCount === 0} />
+      <PartBody part={part} dimmed={!compatible && selectedCount === 0} highlighted={highlighted} />
       <PartFooter highlighted={highlighted}>
         <span className="text-xs text-ink-muted">{selectedCount > 0 ? 'در سیستم شما' : 'قابل انتخاب چندتایی'}</span>
         {showReason && selectedCount === 0 ? (
