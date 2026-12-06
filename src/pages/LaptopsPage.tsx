@@ -1,11 +1,12 @@
 import { PageHero } from '@/src/components/PageHero';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeftRight, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 import { useCompareList } from '@/src/hooks/useCompareList';
 import { Button } from '@/src/components/Button';
 import { LaptopCard } from '@/src/components/LaptopCard';
+import { Pagination } from '@/src/components/Pagination';
 import { SearchInput } from '@/src/components/SearchInput';
 import { LaptopCardSkeleton } from '@/src/components/Skeleton';
 import { LAPTOPS, STUDIO_IMAGES } from '@/src/data/laptops';
@@ -32,10 +33,14 @@ const GPU_TIER_LABELS: Record<GpuTier, string> = {
   flagship: 'RTX 4080 (رندرینگ سنگین)',
 };
 
+const LAPTOPS_PER_PAGE = 9;
+const PAGE_PARAM = 'page';
+
 export function LaptopsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const { compareLaptops } = useCompareList();
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   const query = searchParams.get('q') ?? '';
   const brand = searchParams.get('brand') ?? '';
@@ -52,6 +57,8 @@ export function LaptopsPage() {
 
   const updateFilter = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams);
+    // A new filter changes the result list, so start again from page 1.
+    next.delete(PAGE_PARAM);
     if (!value) {
       next.delete(key);
     } else {
@@ -94,6 +101,25 @@ export function LaptopsPage() {
       return b.releaseOrder - a.releaseOrder;
     });
   }, [query, brand, useCase, cpuFamily, minRam, minStorage, screenRange, gpuTier, sortBy]);
+
+  const pageCount = Math.max(1, Math.ceil(filteredLaptops.length / LAPTOPS_PER_PAGE));
+  const requestedPage = Number(searchParams.get(PAGE_PARAM)) || 1;
+  const currentPage = Math.min(Math.max(1, requestedPage), pageCount);
+  const pageLaptops = filteredLaptops.slice(
+    (currentPage - 1) * LAPTOPS_PER_PAGE,
+    currentPage * LAPTOPS_PER_PAGE,
+  );
+
+  const goToPage = (page: number) => {
+    const next = new URLSearchParams(searchParams);
+    if (page === 1) {
+      next.delete(PAGE_PARAM);
+    } else {
+      next.set(PAGE_PARAM, String(page));
+    }
+    setSearchParams(next);
+    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const filterForm = (
     <div className="space-y-5">
@@ -326,7 +352,7 @@ export function LaptopsPage() {
           </aside>
 
           {/* Results Grid */}
-          <div className="lg:col-span-9">
+          <div ref={resultsRef} className="lg:col-span-9 scroll-mt-24">
             {isLoading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                 {Array.from({ length: 6 }).map((_, idx) => (
@@ -347,11 +373,19 @@ export function LaptopsPage() {
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filteredLaptops.map((laptop) => (
-                  <LaptopCard key={laptop.id} laptop={laptop} />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {pageLaptops.map((laptop) => (
+                    <LaptopCard key={laptop.id} laptop={laptop} />
+                  ))}
+                </div>
+                <Pagination
+                  page={currentPage}
+                  pageCount={pageCount}
+                  onPageChange={goToPage}
+                  className="mt-8"
+                />
+              </>
             )}
           </div>
         </div>
