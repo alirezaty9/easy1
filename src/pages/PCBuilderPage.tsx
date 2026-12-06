@@ -125,7 +125,6 @@ export function PCBuilderPage() {
   useEffect(() => {
     setPartsPage(1);
     setPartQuery('');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activeStep]);
 
   const evaluation = useMemo(() => evaluateBuildCompatibility(build), [build]);
