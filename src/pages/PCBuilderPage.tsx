@@ -27,6 +27,7 @@ import {
   evaluateBuildCompatibility,
 } from '@/src/features/pc-builder/compatibility';
 import { PartCard } from '@/src/features/pc-builder/PartCard';
+import { SearchInput } from '@/src/components/SearchInput';
 import {
   decodeBuildFromSearchParams,
   deserializeBuildIds,
@@ -39,6 +40,14 @@ import { PC_CATEGORY_META, formatNumber } from '@/src/utils/format';
 
 const BUILD_STORAGE_KEY = 'easy1_pc_build_v1';
 const FIRST_STEP: PcPartCategory = PC_CATEGORY_META[0].key;
+
+/** True when every word the user typed appears in the part's brand, name, Persian title or short spec. */
+function partMatchesQuery(part: AnyPcPart, query: string): boolean {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const haystack = `${part.brand} ${part.name} ${part.titleFa} ${part.shortSpecFa}`.toLowerCase();
+  return words.every((word) => haystack.includes(word));
+}
 
 type WizardStepId = PcPartCategory | 'preview3d';
 
@@ -78,6 +87,7 @@ export function PCBuilderPage() {
   const [copiedShareLink, setCopiedShareLink] = useState(false);
   const [addedToInquiry, setAddedToInquiry] = useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const [partQuery, setPartQuery] = useState('');
 
   const { openInquiry } = useInquiryModal();
   const { addPcBuild } = useInquiryList();
@@ -111,6 +121,7 @@ export function PCBuilderPage() {
 
   useEffect(() => {
     setShowIncompatible(false);
+    setPartQuery('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activeStep]);
 
@@ -123,11 +134,13 @@ export function PCBuilderPage() {
 
   const partsWithCompatibility = useMemo(() => {
     if (is3DStep) return [];
-    return categoryParts.map((part) => ({
-      part,
-      compatibility: checkPartCompatibility(activeCategory, part, build),
-    }));
-  }, [is3DStep, categoryParts, activeCategory, build]);
+    return categoryParts
+      .filter((part) => partMatchesQuery(part, partQuery))
+      .map((part) => ({
+        part,
+        compatibility: checkPartCompatibility(activeCategory, part, build),
+      }));
+  }, [is3DStep, categoryParts, activeCategory, build, partQuery]);
   const isPartSelected = (part: AnyPcPart): { selected: boolean; count: number } => {
     if (part.category === 'storage') {
       const count = build.storage.filter((d) => d.id === part.id).length;
@@ -458,7 +471,21 @@ export function PCBuilderPage() {
                   </p>
                 )}
 
-                {compatibleParts.length === 0 ? (
+                <SearchInput
+                  aria-label={`جستجو در ${activeMeta.shortTitleFa}`}
+                  value={partQuery}
+                  onValueChange={setPartQuery}
+                  placeholder={`جستجو در ${activeMeta.shortTitleFa}، مثلاً برند یا مدل`}
+                  className="mb-4 sm:max-w-sm"
+                />
+
+                {partsWithCompatibility.length === 0 ? (
+                  <Card className="text-center">
+                    <p className="text-sm text-ink-muted">
+                      قطعه‌ای با «{partQuery}» پیدا نشد. عبارت دیگری امتحان کنید.
+                    </p>
+                  </Card>
+                ) : compatibleParts.length === 0 ? (
                   <Card className="space-y-2 text-center">
                     <p className="text-base font-bold text-ink">
                       هیچ گزینه‌ای با انتخاب‌های قبلی‌تان جور نیست

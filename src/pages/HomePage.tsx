@@ -85,11 +85,11 @@ export function HomePage() {
             آسان با ایزی‌وان.
           </h1>
 
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-10 grid w-full max-w-md grid-cols-2 gap-3 sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center">
             {HERO_ACTIONS.map(({ to, label, icon: Icon, variant }) => (
-              <Link key={to} to={to} tabIndex={-1}>
-                <Button size="lg" variant={variant}>
-                  <Icon className="h-5 w-5" />
+              <Link key={to} to={to} tabIndex={-1} className="block">
+                <Button size="lg" variant={variant} fullWidth className="px-3 text-sm sm:px-6 sm:text-base">
+                  <Icon className="h-5 w-5 shrink-0" />
                   <span>{label}</span>
                 </Button>
               </Link>

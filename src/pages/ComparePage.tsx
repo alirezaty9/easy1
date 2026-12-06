@@ -341,9 +341,11 @@ export function ComparePage() {
                               <p className="text-xs text-ink-muted font-medium">
                                 {laptop.brand} · {USE_CASE_LABELS[laptop.useCase]}
                               </p>
+                              {/* w-0 + min-w-full: the title never widens the column, so long names truncate to one line */}
                               <Link
                                 to={`/laptops/${laptop.slug}`}
-                                className="mt-1 block text-sm sm:text-base font-bold text-ink hover:text-accent-ink transition-colors"
+                                title={laptop.titleFa}
+                                className="mt-1 block w-0 min-w-full truncate text-sm sm:text-base font-bold text-ink hover:text-accent-ink transition-colors"
                               >
                                 {laptop.titleFa}
                               </Link>

@@ -2,10 +2,11 @@ import { PageHero } from '@/src/components/PageHero';
 import { useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeftRight, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeftRight, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 import { useCompareList } from '@/src/hooks/useCompareList';
 import { Button } from '@/src/components/Button';
 import { LaptopCard } from '@/src/components/LaptopCard';
+import { SearchInput } from '@/src/components/SearchInput';
 import { LaptopCardSkeleton } from '@/src/components/Skeleton';
 import { LAPTOPS, STUDIO_IMAGES } from '@/src/data/laptops';
 import { useSimulatedLoading } from '@/src/hooks/useSimulatedLoading';
@@ -100,17 +101,12 @@ export function LaptopsPage() {
         <label htmlFor="laptop-search" className="block text-xs font-semibold text-ink-muted mb-1.5">
           جستجوی مدل یا قطعه
         </label>
-        <div className="relative">
-          <Search className="w-4 h-4 text-ink-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            id="laptop-search"
-            type="text"
-            value={query}
-            onChange={(e) => updateFilter('q', e.target.value)}
-            placeholder="مثلاً MacBook یا RTX 4070"
-            className="w-full h-10 pr-9 pl-3 rounded-xl bg-surface border border-line text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-accent"
-          />
-        </div>
+        <SearchInput
+          id="laptop-search"
+          value={query}
+          onValueChange={(value) => updateFilter('q', value)}
+          placeholder="مثلاً MacBook یا RTX 4070"
+        />
       </div>
 
       <div>
